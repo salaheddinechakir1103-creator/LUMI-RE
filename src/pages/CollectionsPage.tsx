@@ -1,141 +1,108 @@
-import fixedImage0 from '../assets/images/product_perfume_elixir_1792768475631.jpg';
-import fixedImage1 from '../assets/images/collection_leather_goods_1792768477250.jpg';
-import fixedImage2 from '../assets/images/collection_haute_horlogerie_1792768477398.jpg';
-import fixedImage3 from '../assets/images/collection_haute_couture_1792768476829.jpg';
 import React from 'react';
 import { useStore } from '../context/StoreContext';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { ProductCategory } from '../types';
+import { JEWELRY_IMAGES } from '../data/products';
 
 export const CollectionsPage: React.FC = () => {
   const { navigateTo } = useStore();
 
-  const collectionStories = [
+  const collections: {
+    id: ProductCategory;
+    title: string;
+    subtitle: string;
+    description: string;
+    image: string;
+    season: string;
+  }[] = [
     {
-      id: 'parfumerie',
-      title: 'Haute Parfumerie d’Orient',
-      kicker: 'Collection Signature',
-      quote: '« Une composition olfactive n’est pas un parfum, c’est un sanctuaire émotionnel. »',
-      image: fixedImage0,
-      description: "Distillée entre Grasse et les contreforts de l'Atlas, cette collection rassemble des extraits absolus rares dosés à plus de 30%. Flacons de cristal lourd facettés à la main et bouchons en laiton massif.",
-      highlights: ['Élixir de Lumière', 'Ambre Noir Souverain', 'Bois Sacré d’Atlas', 'Rose du Crépuscule']
+      id: 'colliers',
+      title: 'Colliers & Torques',
+      subtitle: 'Or 24 Carats, Martelage Artisanal & Cauris',
+      description:
+        "Pièces maîtresses portées à même la peau, nos torques rigides et sautoirs célèbrent la noblesse du buste. Du célèbre Torque Souveraine au Nœud Infini, chaque arc est forgé et poli pour un tombé impérial.",
+      image: JEWELRY_IMAGES.torqueSovereign,
+      season: 'Collection Icône',
     },
     {
-      id: 'maroquinerie',
-      title: 'Maroquinerie d’Exception',
-      kicker: 'L’Art de la Sellerie',
-      quote: '« Le cuir ne vieillit pas, il acquiert la patine des destins nobles. »',
-      image: fixedImage1,
-      description: "Des sacs et bagages d'apparat confectionnés en cuir de veau pleine fleur grainé, tanné aux écorces végétales et assemblés au point sellier traditionnel avec des fermoirs sculptés comme des bijoux.",
-      highlights: ['Sac Talisman Noir', 'Cabas Royal Palace', 'Besace Soirée Fermoir Or']
+      id: 'boucles',
+      title: "Boucles & Bijoux d'Oreille",
+      subtitle: 'Ondes d’Or, Rayons Solaires & Émail Grand Feu',
+      description:
+        "Pensées comme des sculptures aériennes qui illuminent le visage. Des ear-cuffs solaires aux créoles géométriques et pendentifs en Œil de Tigre ou émail corail, chaque paire allie audace visuelle et légèreté absolue.",
+      image: JEWELRY_IMAGES.earringTigereye,
+      season: 'Haute Joaillerie',
     },
     {
-      id: 'horlogerie',
-      title: 'Haute Horlogerie & Éclat',
-      kicker: 'Micromécanique & Or 18k',
-      quote: '« Maîtriser le temps à travers l’or et le saphir. »',
-      image: fixedImage2,
-      description: "Chronomètres à tourbillon squeletté, boîtiers en titane sablé et joncs d'or 18 carats brossés à la main. Chaque garde-temps est numéroté et assemblé sur commande spéciale.",
-      highlights: ['Chronographe Squelette Titane', 'Jonc Rayon de Lumière', 'Bague Émeraude d’Atlas']
+      id: 'bracelets',
+      title: 'Manchettes & Bracelets',
+      subtitle: 'Spirales Enveloppantes & Joncs Sculptés',
+      description:
+        "À l'image de la Manchette Spirale Terre Mère, nos bracelets habillent le poignet et l'avant-bras d'un éclat solaire résistant. Ajustables avec souplesse, ils se portent en solo sculptural ou en accumulation.",
+      image: JEWELRY_IMAGES.cuffOcean,
+      season: 'Édition Solaire',
     },
     {
-      id: 'couture',
-      title: 'Couture & Soie Pure',
-      kicker: 'Silhouettes Architecturales',
-      quote: '« La coupe parfaite se suffit à elle-même, libre de tout artifice. »',
-      image: fixedImage3,
-      description: "Manteaux en pur cachemire double-face cousus main, robes drapées en crêpe de soie italienne et smokings de gala aux lignes nettes et épurées.",
-      highlights: ['Manteau Cachemire Noir', 'Robe Drapée Soie Dorée', 'Smoking Soirée']
-    }
+      id: 'parures',
+      title: "Parures d'Apparat",
+      subtitle: 'Coffrets Cérémoniels & Ensembles Velours',
+      description:
+        "Nos duos et trios de pièces assorties réunis dans des écrins gainés de velours cramoisi ou ébène. L'expression aboutie du cadeau d'exception pour vos soirées de gala et célébrations.",
+      image: JEWELRY_IMAGES.torqueInfinity,
+      season: 'Édition Prestige',
+    },
   ];
 
   return (
-    <div className="w-full bg-[#0D0D11] min-h-screen py-16 px-6 text-zinc-100">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Editorial Header */}
-        <div className="text-center max-w-3xl mx-auto mb-20 space-y-4">
-          <span className="text-[11px] uppercase tracking-[0.35em] text-[#D4AF37] font-mono block">
-            Édition Limitée · Les Collections
-          </span>
-          <h1 className="text-4xl md:text-6xl font-editorial font-light tracking-wide text-white">
-            Objets & Manifestes
-          </h1>
-          <p className="text-sm md:text-base text-zinc-400 font-light leading-relaxed">
-            Quatre univers artistiques pensés comme des dialogues intemporels entre rigueur formelle, sensualité des matières et prestige des savoir-faire rares.
-          </p>
-        </div>
+    <div className="min-h-screen py-10 sm:py-16 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
+      <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
+        <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#D4AF37]">
+          Architecture Joaillière
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-editorial text-white mt-2 mb-4">
+          Les Collections Maison
+        </h1>
+        <p className="text-zinc-400 text-sm font-light leading-relaxed">
+          Quatre univers sculptés dans le laiton doré à l’or fin 24 carats, inspirés par la lumière dorée de l’Atlantique et les savoir-faire d’orfèvrerie.
+        </p>
+      </div>
 
-        {/* Collections Storytelling Rows */}
-        <div className="space-y-24">
-          {collectionStories.map((col, index) => {
-            const isReversed = index % 2 === 1;
-
-            return (
-              <div 
-                key={col.id}
-                className={`grid grid-cols-1 lg:grid-cols-12 gap-10 items-center ${
-                  isReversed ? 'lg:flex-row-reverse' : ''
-                }`}
-              >
-                {/* Visual Asset (7 cols) */}
-                <div className={`lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
-                  <div className="group relative aspect-[16/10] bg-zinc-900 border border-white/10 overflow-hidden">
-                    <img
-                      src={col.image}
-                      alt={col.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-[0.82]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                    <div className="absolute bottom-6 left-6 right-6">
-                      <p className="text-sm md:text-base font-editorial italic text-amber-100">
-                        {col.quote}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Prose & Action (5 cols) */}
-                <div className={`lg:col-span-5 space-y-5 ${isReversed ? 'lg:order-1' : 'lg:order-2'}`}>
-                  <span className="text-[10px] uppercase font-mono tracking-widest text-[#D4AF37] block">
-                    {col.kicker}
-                  </span>
-                  <h2 className="text-2xl md:text-4xl font-editorial text-white">
-                    {col.title}
-                  </h2>
-                  <p className="text-sm text-zinc-300 leading-relaxed font-light">
-                    {col.description}
-                  </p>
-
-                  {/* Highlights list */}
-                  <div className="pt-2 border-t border-white/10">
-                    <span className="text-[10px] uppercase font-mono text-zinc-400 tracking-wider block mb-2">
-                      Pièces emblématiques :
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {col.highlights.map((h, idx) => (
-                        <span key={idx} className="text-xs text-zinc-300 font-mono bg-white/5 px-2.5 py-1 border border-white/5">
-                          {h}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="pt-4">
-                    <button
-                      onClick={() => navigateTo('boutique', undefined, col.id)}
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-[#D4AF37] hover:bg-[#AA820A] text-black text-xs font-semibold uppercase tracking-widest transition-colors cursor-pointer"
-                    >
-                      <span>Explorer la Collection</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
+      <div className="space-y-12 sm:space-y-16">
+        {collections.map((col, idx) => (
+          <div
+            key={col.id}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center border border-white/10 bg-[#121218] p-4 sm:p-6 lg:p-10"
+          >
+            <div className={`lg:col-span-6 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
+              <div className="aspect-[4/3] overflow-hidden bg-black border border-white/5">
+                <img
+                  src={col.image}
+                  alt={col.title}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                />
               </div>
-            );
-          })}
-        </div>
+            </div>
 
+            <div className={`lg:col-span-6 space-y-4 sm:space-y-5 ${idx % 2 === 1 ? 'lg:order-1 lg:pr-6' : 'lg:pl-6'}`}>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-[#D4AF37]">
+                {col.season}
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-editorial text-white">{col.title}</h2>
+              <p className="text-sm font-medium text-zinc-300">{col.subtitle}</p>
+              <p className="text-sm text-zinc-400 font-light leading-relaxed">{col.description}</p>
+
+              <div className="pt-2">
+                <button
+                  onClick={() => navigateTo('boutique', undefined, col.id)}
+                  className="w-full sm:w-auto px-6 py-3.5 bg-[#D4AF37] text-black font-semibold text-xs uppercase tracking-widest hover:bg-[#AA820A] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  Explorer la collection
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

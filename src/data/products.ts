@@ -1,739 +1,807 @@
-import lumiAsset0 from '../assets/images/product_perfume_elixir_1792768475631.jpg';
-import lumiAsset1 from '../assets/images/hero_editorial_lumiere_1792768475045.jpg';
-import lumiAsset2 from '../assets/images/collection_leather_goods_1792768477250.jpg';
-import lumiAsset3 from '../assets/images/collection_haute_horlogerie_1792768477398.jpg';
-import lumiAsset4 from '../assets/images/collection_haute_couture_1792768476829.jpg';
 import { Product } from '../types';
 
+export const JEWELRY_IMAGES = {
+  cuffOcean: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.18_a62f52a2.jpeg',
+  earringCurve: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.19_019700bc.jpeg',
+  earringPyramid: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.17_14f95c28.jpeg',
+  earcuffSun: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.12_7bb81760.jpeg',
+  earringArcs: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.12__1__4c99bf58.jpeg',
+  torqueInfinity: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.16_b11437e9.jpeg',
+  earringTigereye: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.12__2__d50fdb49.jpeg',
+  torqueSovereign: '/assets/aistudio/WhatsApp_Image_2026-12-04_at_11.56.12__3__e04c7c37.jpeg',
+} as const;
+
 export const INITIAL_PRODUCTS: Product[] = [
-  // 1. FLAGSHIP HERO 3D PERFUME
+  // 1. COLLIER TORQUE SOUVERAINE D'OR (Pièce Maîtresse Hero + 3D)
   {
-    id: 'lum-perf-01',
-    slug: 'elixir-de-lumiere',
-    name: 'Élixir de Lumière',
-    subtitle: 'Extrait de Parfum Absolu 100ml',
-    category: 'parfumerie',
-    categoryLabel: 'Haute Parfumerie',
-    priceMAD: 2450,
-    originalPriceMAD: 2800,
-    rating: 4.95,
-    reviewsCount: 142,
-    image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1100&q=85',
+    id: 'lum-bij-01',
+    slug: 'collier-torque-souveraine-dor',
+    name: "Collier Torque Souveraine d'Or",
+    subtitle: 'Médaillon Afrique Martelé & Cauris Naturels — Plaqué Or 24K',
+    category: 'colliers',
+    categoryLabel: 'Colliers & Torques',
+    priceMAD: 1890,
+    originalPriceMAD: 2250,
+    rating: 4.98,
+    reviewsCount: 164,
+    image: JEWELRY_IMAGES.torqueSovereign,
     galleryImages: [
-      lumiAsset0,
-      lumiAsset1,
+      JEWELRY_IMAGES.torqueSovereign,
+      JEWELRY_IMAGES.torqueInfinity,
+      JEWELRY_IMAGES.cuffOcean,
     ],
-    description: "Le chef-d'œuvre olfactif de la Maison Lumière. Une création solaire et mystérieuse sculptée dans un flacon de cristal facetté à la main, surmonté d'un bouchon en laiton brossé lourd d'or. Une harmonie vibrante de bergamote de Calabre, de fleur d'oranger du Maroc et de vanille bourbon fumée.",
+    description:
+      "Une pièce maîtresse sculpturale célébrant le patrimoine et l'élégance contemporaine. Façonné à la main sur un jonc rigide souple, ce torque dévoile un médaillon Afrique martelé au marteau d'orfèvre, bordé de véritables cauris naturels sertis à la main.",
     details: {
-      origin: 'Grasse & Marrakech',
-      composition: 'Alcool d’origine végétale, concentré de parfum (32% absolu), huiles essentielles pures.',
-      notes: {
-        top: ['Bergamote royale de Calabre', 'Cardamome verte', 'Zeste de mandarine sanguine'],
-        heart: ['Fleur d’oranger de l’Ourika', 'Iris précieux de Florence', 'Jasmin Sambac'],
-        base: ['Ambre gris solaire', 'Oud d’Atlas', 'Vanille bourbon fumée', 'Bois de cèdre noble']
-      },
-      dimensions: '100ml - Flacon en cristal épais et bouchon métal plein',
-      careInstructions: 'Conserver à l’abri de la lumière directe du soleil et des variations thermiques.'
+      origin: 'Atelier Lumière · Casablanca & Dakar',
+      composition: 'Laiton noble doré à l’or fin 24 carats (3 microns), cauris sélectionnés.',
+      dimensions: 'Diamètre intérieur 13,5 cm · Médaillon 6,5 cm · Poids 68 g',
+      careInstructions: 'Essuyer délicatement avec la chamoisine fournie. Éviter tout contact direct avec le parfum.',
     },
     variants: [
-      { id: 'v-50ml', name: 'Flacon 50 ml', type: 'volume', value: '50ml', priceModifierMAD: -650 },
-      { id: 'v-100ml', name: 'Flacon 100 ml (Original)', type: 'volume', value: '100ml', priceModifierMAD: 0 },
-      { id: 'v-200ml', name: 'Écrin Prestige 200 ml', type: 'volume', value: '200ml', priceModifierMAD: 1200 },
-      { id: 'v-gold', name: 'Bouchon Or Solaire', type: 'finish', value: 'Or Solaire' },
-      { id: 'v-dark', name: 'Bouchon Noir Ruthenium', type: 'finish', value: 'Noir Ruthenium', priceModifierMAD: 150 },
+      { id: 'v-or24k', name: 'Or Jaune 24K Satiné', type: 'finish', value: 'Or 24K' },
+      { id: 'v-or24k-poli', name: 'Or Miroir Impérial', type: 'finish', value: 'Or Miroir', priceModifierMAD: 180 },
     ],
     inStock: true,
     stockCount: 18,
     isFeatured: true,
     isNew: true,
     has3DModel: true,
-    modelType: 'perfume',
-    tags: ['Bestseller', 'Édition Signature', 'Modèle 3D']
+    modelType: 'torque',
+    tags: ['Signature', 'Fait Main', 'Or 24K', 'Cauris'],
   },
 
-  // 2. AMBRE NOIR SOUVERAIN
+  // 2. MANCHETTE SPIRALE TERRE MÈRE
   {
-    id: 'lum-perf-02',
-    slug: 'ambre-noir-souverain',
-    name: 'Ambre Noir Souverain',
-    subtitle: 'Eau de Parfum Intense',
-    category: 'parfumerie',
-    categoryLabel: 'Haute Parfumerie',
-    priceMAD: 2200,
-    rating: 4.88,
-    reviewsCount: 89,
-    image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset0],
-    description: "Une plongée envoûtante dans la pénombre des palais impériaux. Les volutes d'encens sacré se mêlent à la chaleur animale d'un ambre sombre et au cuir vieilli patiné à la cire d'abeille.",
+    id: 'lum-bij-02',
+    slug: 'manchette-spirale-terre-mere',
+    name: 'Manchette Spirale Terre Mère',
+    subtitle: 'Double Jonc Enroulé Afrique & Deux Cauris Sculptés',
+    category: 'bracelets',
+    categoryLabel: 'Manchettes & Bracelets',
+    priceMAD: 1590,
+    originalPriceMAD: 1890,
+    rating: 4.96,
+    reviewsCount: 132,
+    image: JEWELRY_IMAGES.cuffOcean,
+    galleryImages: [
+      JEWELRY_IMAGES.cuffOcean,
+      JEWELRY_IMAGES.torqueSovereign,
+      JEWELRY_IMAGES.earringTigereye,
+    ],
+    description:
+      "Inspirée par la houle dorée de l'Atlantique, cette manchette haute enveloppe l'avant-bras d'une double spirale fluide en laiton doré. Deux silhouettes du continent et deux cauris sculptés dans le métal ponctuent ce bijou solaire.",
     details: {
-      origin: 'Atelier de Grasse',
-      composition: 'Concentré de parfum 28%, alcool biologique certifié.',
-      notes: {
-        top: ['Poivre noir de Madagascar', 'Encens d’Oman'],
-        heart: ['Résine de myrrhe', 'Tabac blond séché', 'Rose noire'],
-        base: ['Ambre noir profond', 'Cuir de Russie', 'Patchouli vieilli']
-      },
-      dimensions: '100ml',
-      careInstructions: 'Vaporiser délicatement sur les points de pulsation.'
+      origin: 'Atelier Lumière · Essaouira & Abidjan',
+      composition: 'Bronze d’art et plaquage or fin 24K haute tenue.',
+      dimensions: 'Hauteur 11 cm · Taille réglable par légère pression',
+      careInstructions: 'Résiste à l’air marin, rincer à l’eau claire après baignade et sécher au chiffon doux.',
     },
     variants: [
-      { id: 'v-50ml-amb', name: '50 ml', type: 'volume', value: '50ml', priceModifierMAD: -500 },
-      { id: 'v-100ml-amb', name: '100 ml', type: 'volume', value: '100ml', priceModifierMAD: 0 },
+      { id: 'v-m-ajust', name: 'Taille M Ajustable (Standard)', type: 'size', value: 'Ajustable M' },
+      { id: 'v-l-ajust', name: 'Taille L Enveloppante', type: 'size', value: 'Ajustable L' },
     ],
     inStock: true,
-    stockCount: 12,
+    stockCount: 24,
     isFeatured: true,
-    tags: ['Intense', 'Unisexe']
+    isNew: true,
+    has3DModel: true,
+    modelType: 'jewelry',
+    tags: ['Best-seller', 'Solaire', 'Manchette'],
   },
 
-  // 3. ROSE DU CRÉPUSCULE
+  // 3. BOUCLES HORIZONS & ŒIL DE TIGRE
   {
-    id: 'lum-perf-03',
-    slug: 'rose-du-crepuscule',
-    name: 'Rose du Crépuscule',
-    subtitle: 'Extrait Floral Boisé',
-    category: 'parfumerie',
-    categoryLabel: 'Haute Parfumerie',
-    priceMAD: 2350,
-    rating: 4.92,
-    reviewsCount: 64,
-    image: 'https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset0],
-    description: "La rose de Kelâat M'Gouna cueillie à la rosée de l'aube, sublimée au crépuscule par des bois précieux fumés et une touche d'ambre rose luminescent.",
+    id: 'lum-bij-03',
+    slug: 'boucles-horizons-oeil-de-tigre',
+    name: 'Boucles Horizons & Œil de Tigre',
+    subtitle: 'Pendentif Afrique Texturé & Pierre Naturelle Mobile',
+    category: 'boucles',
+    categoryLabel: "Boucles & Bijoux d'Oreille",
+    priceMAD: 940,
+    rating: 4.95,
+    reviewsCount: 98,
+    image: JEWELRY_IMAGES.earringTigereye,
+    galleryImages: [
+      JEWELRY_IMAGES.earringTigereye,
+      JEWELRY_IMAGES.earringPyramid,
+      JEWELRY_IMAGES.earringCurve,
+    ],
+    description:
+      "Le contraste magnétique entre la texture ciselée à la main du médaillon Afrique et un anneau épuré accueillant une perle d'Œil de Tigre véritable. Chaque mouvement capte une lueur ambrée hypnotique.",
     details: {
-      origin: 'Vallée des Roses & Paris',
-      notes: {
-        top: ['Poivre rose', 'Pétales de rose Centifolia'],
-        heart: ['Rose de Damas', 'Framboise sauvage'],
-        base: ['Musc blanc soyeux', 'Bois de santal blanc']
-      }
+      origin: 'Atelier Lumière · Marrakech',
+      composition: 'Laiton doré 24K, crochets hypoallergéniques en or vermeil, pierre Œil de Tigre 8 mm.',
+      dimensions: 'Hauteur totale 8,2 cm · Poids 9 g par boucle',
     },
     variants: [
-      { id: 'v-50ml-rose', name: '50 ml', type: 'volume', value: '50ml', priceModifierMAD: -600 },
-      { id: 'v-100ml-rose', name: '100 ml', type: 'volume', value: '100ml', priceModifierMAD: 0 },
+      { id: 'v-oeil-tigre', name: 'Œil de Tigre Ambré', type: 'color', value: 'Œil de Tigre' },
+      { id: 'v-onyx-noir', name: 'Onyx Noir Profond', type: 'color', value: 'Onyx Noir' },
+    ],
+    inStock: true,
+    stockCount: 31,
+    isFeatured: true,
+    has3DModel: true,
+    modelType: 'earring',
+    tags: ['Pierre Naturelle', 'Légère', 'Éditorial'],
+  },
+
+  // 4. BOUCLES ONDES D'OR SCULPTURALES
+  {
+    id: 'lum-bij-04',
+    slug: 'boucles-ondes-dor-sculpturales',
+    name: "Boucles Ondes d'Or Sculpturales",
+    subtitle: 'Ligne Organique Continue en Fil Martelé',
+    category: 'boucles',
+    categoryLabel: "Boucles & Bijoux d'Oreille",
+    priceMAD: 870,
+    rating: 4.92,
+    reviewsCount: 84,
+    image: JEWELRY_IMAGES.earringCurve,
+    galleryImages: [
+      JEWELRY_IMAGES.earringCurve,
+      JEWELRY_IMAGES.earcuffSun,
+    ],
+    description:
+      "Un trait de crayon dessiné dans l'air et figé en or massif. Cette boucle architecturale encadre le port de tête avec une fluidité calligraphique tout en conservant une légèreté plume remarquable.",
+    details: {
+      origin: 'Paris & Casablanca',
+      composition: 'Fil d’orfèvre section carrée doré à l’or fin 18 carats.',
+      dimensions: 'Hauteur 9 cm · Largeur 5,2 cm · Poids 7,5 g',
+    },
+    variants: [
+      { id: 'v-ondes-or', name: 'Or Brossé Artistique', type: 'finish', value: 'Or Brossé' },
+      { id: 'v-ondes-miroir', name: 'Or Poli Miroir', type: 'finish', value: 'Or Miroir' },
+    ],
+    inStock: true,
+    stockCount: 22,
+    isFeatured: true,
+    has3DModel: true,
+    modelType: 'earring',
+    tags: ['Minimaliste', 'Sculptural'],
+  },
+
+  // 5. COLLIER TORQUE NŒUD INFINI & CAURI
+  {
+    id: 'lum-bij-05',
+    slug: 'collier-torque-noeud-infini-cauri',
+    name: 'Collier Torque Nœud Infini & Cauri',
+    subtitle: 'Entrelacs Doré & Coquillage Cauri Bicolore Naturel',
+    category: 'colliers',
+    categoryLabel: 'Colliers & Torques',
+    priceMAD: 1850,
+    originalPriceMAD: 2150,
+    rating: 4.99,
+    reviewsCount: 117,
+    image: JEWELRY_IMAGES.torqueInfinity,
+    galleryImages: [
+      JEWELRY_IMAGES.torqueInfinity,
+      JEWELRY_IMAGES.torqueSovereign,
+    ],
+    description:
+      "Symbole d'éternité et d'abondance, ce torque rigide suspend un entrelacs en huit infini dans lequel s'enchâsse un véritable cauri aux nuances brun doré et ivoire. Livré sur son buste de présentation en velours cramoisi.",
+    details: {
+      origin: 'Atelier Lumière · Casablanca',
+      composition: 'Laiton plein doré 24 carats, véritable cauri naturel vernis à la main.',
+      dimensions: 'Diamètre tour de cou 13 cm · Pendentif 7,8 cm',
+    },
+    variants: [
+      { id: 'v-inf-or', name: 'Or & Cauri Naturel', type: 'finish', value: 'Cauri Naturel' },
+      { id: 'v-inf-ivory', name: 'Or & Cauri Blanc Nacré', type: 'finish', value: 'Cauri Ivoire' },
     ],
     inStock: true,
     stockCount: 15,
-    tags: ['Floral', 'Romantique']
-  },
-
-  // 4. BOIS SACRÉ D'ATLAS
-  {
-    id: 'lum-perf-04',
-    slug: 'bois-sacre-atlas',
-    name: "Bois Sacré d'Atlas",
-    subtitle: 'Extrait Boisé Résineux',
-    category: 'parfumerie',
-    categoryLabel: 'Haute Parfumerie',
-    priceMAD: 2600,
-    rating: 4.97,
-    reviewsCount: 110,
-    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset0],
-    description: "Un hommage majestueux aux forêts millénaires du Moyen Atlas. Le bois de cèdre majestueux s'allie au pin sylvestre et au benjoin du Siam dans une composition d'une noblesse rare.",
-    details: {
-      origin: 'Ifrane & Paris',
-      notes: {
-        top: ['Aiguilles de pin', 'Cyprès bleu'],
-        heart: ['Cèdre de l’Atlas pur', 'Clou de girofle'],
-        base: ['Benjoin du Siam', 'Vétiver d’Haïti', 'Mousse de chêne']
-      }
-    },
-    variants: [
-      { id: 'v-100ml-ced', name: '100 ml', type: 'volume', value: '100ml', priceModifierMAD: 0 },
-    ],
-    inStock: true,
-    stockCount: 9,
-    tags: ['Boisé', 'Signature']
-  },
-
-  // 5. NÉROLI IMPÉRIAL
-  {
-    id: 'lum-perf-05',
-    slug: 'neroli-imperial',
-    name: 'Néroli Impérial',
-    subtitle: 'Eau Fraîche Royale 100ml',
-    category: 'parfumerie',
-    categoryLabel: 'Haute Parfumerie',
-    priceMAD: 1950,
-    rating: 4.85,
-    reviewsCount: 42,
-    image: 'https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset0],
-    description: "Une explosion de fraîcheur aristocratique. Fleurs de bigaradier récoltées à la main sous le soleil méditerranéen, vivifiées par le pamplemousse rose et la menthe blanche.",
-    details: {
-      origin: 'Cap Bon & Grasse',
-      notes: {
-        top: ['Petit-grain bigarade', 'Pamplemousse'],
-        heart: ['Néroli pur', 'Fleur d’oranger'],
-        base: ['Muscs cristallins', 'Cèdre clair']
-      }
-    },
-    variants: [
-      { id: 'v-100ml-ner', name: '100 ml', type: 'volume', value: '100ml', priceModifierMAD: 0 },
-    ],
-    inStock: true,
-    stockCount: 22,
-    tags: ['Fraîcheur', 'Été']
-  },
-
-  // 6. SAC TALISMAN NOIR VEAU GRAINÉ
-  {
-    id: 'lum-maroq-01',
-    slug: 'sac-talisman-noir',
-    name: 'Sac Talisman Noir',
-    subtitle: 'Veau Pleine Fleur & Laiton Brossé',
-    category: 'maroquinerie',
-    categoryLabel: 'Maroquinerie d’Exception',
-    priceMAD: 8900,
-    originalPriceMAD: 9500,
-    rating: 4.98,
-    reviewsCount: 76,
-    image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [
-      lumiAsset2,
-      lumiAsset1,
-    ],
-    description: "Façonné à la main par nos maîtres selliers dans un cuir de veau grainé noir d'une tenue remarquable. Sa signature : un fermoir architectural sculpté en laiton massif finition champagne or, symbole de protection et d'élégance intemporelle.",
-    details: {
-      origin: 'Ateliers de Casablanca & Florence',
-      composition: '100% Cuir de veau taurillon tanné végétal, doublure agneau plongé beige.',
-      dimensions: '26 cm x 18 cm x 9 cm (Bandoulière amovible réglable 110 cm)'
-    },
-    variants: [
-      { id: 'v-black-gold', name: 'Noir Ébène & Or', type: 'color', value: 'Noir Ébène & Or' },
-      { id: 'v-cognac', name: 'Cognac Impérial', type: 'color', value: 'Cognac Impérial', priceModifierMAD: 0 },
-      { id: 'v-chalk', name: 'Craie Saharienne', type: 'color', value: 'Craie Saharienne', priceModifierMAD: 300 },
-    ],
-    inStock: true,
-    stockCount: 6,
     isFeatured: true,
     isNew: true,
-    tags: ['Pièce Maîtresse', 'Savoir-Faire']
+    has3DModel: true,
+    modelType: 'torque',
+    tags: ['Haute Joaillerie', 'Cauri', 'Pièce Forte'],
   },
 
-  // 7. CABAS ROYAL PALACE TOILE & CUIR
+  // 6. BIJOU D'OREILLE RAYONS SOLAIRES
   {
-    id: 'lum-maroq-02',
-    slug: 'cabas-royal-palace',
-    name: 'Cabas Royal Palace',
-    subtitle: 'Toile de Lin Épaisse & Cuir Fauve',
-    category: 'maroquinerie',
-    categoryLabel: 'Maroquinerie d’Exception',
-    priceMAD: 6400,
+    id: 'lum-bij-06',
+    slug: 'bijou-doreille-rayons-solaires',
+    name: "Bijou d'Oreille Rayons Solaires",
+    subtitle: 'Ear-Cuff Architectural à Tiges Radiales',
+    category: 'boucles',
+    categoryLabel: "Boucles & Bijoux d'Oreille",
+    priceMAD: 790,
     rating: 4.91,
-    reviewsCount: 53,
-    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset2],
-    description: "Le compagnon idéal des voyages et journées d'escapade. Toile jacquard sergée de lin et coton imperméabilisée, ornée de brides en cuir sellerie teinté dans la masse et coutures point sellier.",
+    reviewsCount: 73,
+    image: JEWELRY_IMAGES.earcuffSun,
+    galleryImages: [
+      JEWELRY_IMAGES.earcuffSun,
+      JEWELRY_IMAGES.earringCurve,
+    ],
+    description:
+      "S'épousant sur toute la courbe de l'oreille grâce à un maintien ergonomique sans perçage supplémentaire, ce bijou rayonne de neuf tiges dorées terminées par de fines perles de lumière.",
     details: {
-      origin: 'Marrakech',
-      composition: 'Toile 70% lin 30% coton, garnitures cuir végétal.',
-      dimensions: '42 cm x 32 cm x 16 cm'
+      origin: 'Atelier Lumière · Marrakech',
+      composition: 'Vermeil or rose doré 18K sur argent recyclé.',
+      dimensions: 'Hauteur totale 8,5 cm · Côté gauche ou droit',
     },
     variants: [
-      { id: 'v-cabas-naturel', name: 'Lin Naturel & Fauve', type: 'color', value: 'Lin & Fauve' },
-      { id: 'v-cabas-noir', name: 'Toile Noire & Cuir Noir', type: 'color', value: 'Total Black' },
+      { id: 'v-rayons-gauche', name: 'Oreille Gauche', type: 'size', value: 'Gauche' },
+      { id: 'v-rayons-droit', name: 'Oreille Droite', type: 'size', value: 'Droite' },
+    ],
+    inStock: true,
+    stockCount: 27,
+    isFeatured: true,
+    has3DModel: true,
+    modelType: 'earring',
+    tags: ['Sans Perçage', 'Avant-Garde', 'Solaire'],
+  },
+
+  // 7. CRÉOLES PYRAMIDE AFRIQUE AJOURÉE
+  {
+    id: 'lum-bij-07',
+    slug: 'creoles-pyramide-afrique-ajouree',
+    name: 'Créoles Pyramide Afrique Ajourée',
+    subtitle: 'Cadre Triangulaire Géométrique en Laiton Poli',
+    category: 'boucles',
+    categoryLabel: "Boucles & Bijoux d'Oreille",
+    priceMAD: 760,
+    rating: 4.89,
+    reviewsCount: 64,
+    image: JEWELRY_IMAGES.earringPyramid,
+    galleryImages: [
+      JEWELRY_IMAGES.earringPyramid,
+      JEWELRY_IMAGES.earringTigereye,
+    ],
+    description:
+      "La rencontre pure entre géométrie sacrée et silhouette identitaire. Un triangle ouvert suspend en son centre la carte ajourée du continent africain, offrant un port aérien pour le quotidien comme pour le soir.",
+    details: {
+      origin: 'Atelier Lumière · Rabat',
+      composition: 'Laiton doré à l’or fin 24 carats, tige en acier chirurgical doré.',
+      dimensions: 'Côté triangle 5,5 cm · Poids 6 g par boucle',
+    },
+    variants: [
+      { id: 'v-pyr-m', name: 'Format Classique 5,5 cm', type: 'size', value: '5,5 cm' },
+      { id: 'v-pyr-s', name: 'Format Discret 4 cm', type: 'size', value: '4 cm' },
+    ],
+    inStock: true,
+    stockCount: 35,
+    has3DModel: true,
+    modelType: 'earring',
+    tags: ['Géométrique', 'Léger', 'Quotidien'],
+  },
+
+  // 8. BOUCLES ARCS & ÉMAIL CORAIL
+  {
+    id: 'lum-bij-08',
+    slug: 'boucles-arcs-email-corail',
+    name: 'Boucles Arcs & Émail Corail',
+    subtitle: 'Triple Arceau Doré & Pendentif Émaillé Rouge & Or',
+    category: 'boucles',
+    categoryLabel: "Boucles & Bijoux d'Oreille",
+    priceMAD: 890,
+    rating: 4.94,
+    reviewsCount: 59,
+    image: JEWELRY_IMAGES.earringArcs,
+    galleryImages: [
+      JEWELRY_IMAGES.earringArcs,
+      JEWELRY_IMAGES.torqueInfinity,
+    ],
+    description:
+      "Trois ondes concentriques telles des ondes sonores couronnent un médaillon peint à la main d'un émail corail flamboyant moucheté de feuille d'or.",
+    details: {
+      origin: 'Fès & Casablanca',
+      composition: 'Laiton doré 24K, émail grand feu artisanal et paillettes d’or.',
+      dimensions: 'Longueur totale 7,4 cm · Poids 8 g',
+    },
+    variants: [
+      { id: 'v-email-rouge', name: 'Émail Rouge Corail & Or', type: 'color', value: 'Corail & Or' },
+      { id: 'v-email-emeraude', name: 'Émail Vert Émeraude & Or', type: 'color', value: 'Émeraude & Or' },
+    ],
+    inStock: true,
+    stockCount: 19,
+    isNew: true,
+    has3DModel: true,
+    modelType: 'earring',
+    tags: ['Émail d’Art', 'Couleur', 'Soirée'],
+  },
+
+  // 9. PARURE IMPÉRIALE SOUVERAINE (TORQUE + MANCHETTE)
+  {
+    id: 'lum-bij-09',
+    slug: 'parure-imperiale-souveraine',
+    name: 'Parure Impériale Souveraine',
+    subtitle: 'Coffret Duo : Collier Torque Souveraine & Créoles Pyramide',
+    category: 'parures',
+    categoryLabel: "Parures d'Apparat",
+    priceMAD: 2590,
+    originalPriceMAD: 2950,
+    rating: 4.99,
+    reviewsCount: 82,
+    image: JEWELRY_IMAGES.torqueSovereign,
+    galleryImages: [
+      JEWELRY_IMAGES.torqueSovereign,
+      JEWELRY_IMAGES.earringPyramid,
+      JEWELRY_IMAGES.cuffOcean,
+    ],
+    description:
+      "L'ensemble cérémoniel par excellence de la Maison Lumière. Réunit notre Collier Torque Souveraine d'Or et les Créoles Pyramide dans un coffret écrin en velours noir gainé d'or.",
+    details: {
+      origin: 'Casablanca · Édition Prestige',
+      composition: 'Ensemble complet plaqué or 24 carats & cauris véritables.',
+      dimensions: 'Coffret prestige 26 x 22 x 6 cm avec certificat numéroté',
+    },
+    variants: [
+      { id: 'v-parure-or', name: 'Finition Or Satiné + Écrin Velours', type: 'finish', value: 'Or Satiné' },
+      { id: 'v-parure-miroir', name: 'Finition Or Miroir + Écrin Rouge', type: 'finish', value: 'Or Miroir', priceModifierMAD: 200 },
     ],
     inStock: true,
     stockCount: 11,
-    tags: ['Voyage', 'Weekend']
-  },
-
-  // 8. BESACE SOIRÉE FERMOIR OR
-  {
-    id: 'lum-maroq-03',
-    slug: 'besace-soiree-or',
-    name: 'Besace Soirée Fermoir Or',
-    subtitle: 'Cuir Lisse Satiné & Chaîne Gourmette',
-    category: 'maroquinerie',
-    categoryLabel: 'Maroquinerie d’Exception',
-    priceMAD: 5800,
-    rating: 4.89,
-    reviewsCount: 38,
-    image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset2],
-    description: "Pochette sculpturale conçue pour illuminer les réceptions nocturnes. Fermoir graphique à ressort dissimulé et chaîne bijou amovible polie miroir.",
-    details: {
-      origin: 'Casablanca',
-      composition: 'Cuir box lisse verni mat, pièces métalliques dorées à l’or fin.',
-      dimensions: '22 cm x 14 cm x 5 cm'
-    },
-    variants: [
-      { id: 'v-noir-lisse', name: 'Noir Minuit', type: 'color', value: 'Noir Minuit' },
-      { id: 'v-bordeaux', name: 'Bordeaux Impérial', type: 'color', value: 'Bordeaux Impérial' },
-    ],
-    inStock: true,
-    stockCount: 8,
-    tags: ['Soirée', 'Élégance']
-  },
-
-  // 9. PORTEFEUILLE COMPACT CROCO REHAUSSÉ
-  {
-    id: 'lum-maroq-04',
-    slug: 'portefeuille-compact-croco',
-    name: 'Portefeuille Compact Écrin',
-    subtitle: 'Cuir Embossé Crocodile & Zip Doré',
-    category: 'maroquinerie',
-    categoryLabel: 'Maroquinerie d’Exception',
-    priceMAD: 2200,
-    rating: 4.82,
-    reviewsCount: 61,
-    image: 'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset2],
-    description: "Une ergonomie parfaite qui se glisse dans chaque poche ou sac. Cuir texturé résistant aux éraflures avec 8 fentes cartes et compartiment zippé.",
-    details: {
-      origin: 'Ateliers Lumière',
-      dimensions: '11 cm x 9 cm x 2 cm'
-    },
-    variants: [
-      { id: 'v-port-noir', name: 'Noir Profond', type: 'color', value: 'Noir' },
-      { id: 'v-port-vert', name: 'Vert Forêt', type: 'color', value: 'Vert Forêt' },
-    ],
-    inStock: true,
-    stockCount: 25,
-    tags: ['Accessoire', 'Cadeau']
-  },
-
-  // 10. CHRONOGRAPHE SQUELETTE TITANE & OR ROSE
-  {
-    id: 'lum-horl-01',
-    slug: 'chronographe-squelette-titane',
-    name: 'Chronographe Squelette Tourbillon',
-    subtitle: 'Calibre Automatique Manufacturé 42mm',
-    category: 'horlogerie',
-    categoryLabel: 'Haute Horlogerie',
-    priceMAD: 48500,
-    originalPriceMAD: 52000,
-    rating: 5.0,
-    reviewsCount: 29,
-    image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [
-      lumiAsset3,
-    ],
-    description: "Une prouesse micromécanique célébrant l'avant-garde horlogère. Boîtier bi-matière en titane grade 5 sablé et lunette en or rose 18 carats. Cadran squeletté laissant admirer les rouages du tourbillon volant battant à 28'800 alternances par heure.",
-    details: {
-      origin: 'Genève & Paris',
-      composition: 'Boîtier titane grade 5, lunette or rose 750/1000, verre saphir double antireflet.',
-      dimensions: 'Diamètre 42 mm, Épaisseur 11.8 mm, Étanchéité 50m (5 ATM)',
-      careInstructions: 'Révision conseillée tous les 4 ans dans nos salons agréés.'
-    },
-    variants: [
-      { id: 'v-bracelet-alligator', name: 'Bracelet Cuir Alligator Anthracite', type: 'finish', value: 'Alligator Anthracite' },
-      { id: 'v-bracelet-titane', name: 'Bracelet Titane Maillons Intégrés', type: 'finish', value: 'Titane Intégré', priceModifierMAD: 4500 },
-    ],
-    inStock: true,
-    stockCount: 3,
     isFeatured: true,
-    tags: ['Haute Horlogerie', 'Édition Limitée']
+    has3DModel: true,
+    modelType: 'torque',
+    tags: ['Parure', 'Cérémonie', 'Cadeau Prestige'],
   },
 
-  // 11. BRACELET JONC RAYON DE LUMIÈRE
+  // 10. PARURE OCÉAN TERRE MÈRE (MANCHETTE + BOUCLES)
   {
-    id: 'lum-horl-02',
-    slug: 'bracelet-jonc-rayon-lumiere',
-    name: 'Jonc Rayon de Lumière',
-    subtitle: 'Or Jaune 18k Brossé & Diamants Noirs',
-    category: 'horlogerie',
-    categoryLabel: 'Joaillerie & Horlogerie',
-    priceMAD: 14200,
-    rating: 4.96,
-    reviewsCount: 47,
-    image: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset3],
-    description: "Un ruban d'or brossé artisanalement, serti de 12 diamants noirs taille brillant évoquant les constellations célestes du désert de Merzouga.",
-    details: {
-      origin: 'Ateliers de Joaillerie Paris',
-      composition: 'Or 18 carats (750 millièmes), 12 diamants taille brillant (0.48 ct au total).',
-      dimensions: 'Taille ajustable (Circonférence 16 à 18 cm)'
-    },
-    variants: [
-      { id: 'v-jonc-or-jaune', name: 'Or Jaune 18k', type: 'color', value: 'Or Jaune' },
-      { id: 'v-jonc-or-blanc', name: 'Or Blanc 18k', type: 'color', value: 'Or Blanc', priceModifierMAD: 800 },
-    ],
-    inStock: true,
-    stockCount: 7,
-    tags: ['Joaillerie', 'Diamants']
-  },
-
-  // 12. BAGUE SOLITAIRE ÉMERAUDE DE L'ATLAS
-  {
-    id: 'lum-horl-03',
-    slug: 'bague-emeraude-atlas',
-    name: "Solitaire Émeraude d'Atlas",
-    subtitle: 'Émeraude Ovale 2.4ct & Platine 950',
-    category: 'horlogerie',
-    categoryLabel: 'Joaillerie & Horlogerie',
-    priceMAD: 29500,
+    id: 'lum-bij-10',
+    slug: 'parure-ocean-terre-mere',
+    name: 'Parure Océan Terre Mère',
+    subtitle: 'Manchette Spirale Cauris & Boucles Horizons Œil de Tigre',
+    category: 'parures',
+    categoryLabel: "Parures d'Apparat",
+    priceMAD: 1950,
+    originalPriceMAD: 2530,
     rating: 4.97,
-    reviewsCount: 22,
-    image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset3],
-    description: "Une émeraude naturelle d'un vert profond hypnotisant, montée sur un corps de bague en platine pur à double griffes effilées.",
-    details: {
-      origin: 'Paris',
-      composition: 'Platine 950/1000, Émeraude naturelle non traitée 2.40 carats, certificat gemmologique fourni.'
-    },
-    variants: [
-      { id: 'v-taille-52', name: 'Taille 52', type: 'size', value: '52' },
-      { id: 'v-taille-54', name: 'Taille 54', type: 'size', value: '54' },
-      { id: 'v-taille-56', name: 'Taille 56', type: 'size', value: '56' },
-    ],
-    inStock: true,
-    stockCount: 2,
-    tags: ['Pièce Unique', 'Prestige']
-  },
-
-  // 13. COLLIER RAS-DU-COU SOLEIL D'OR
-  {
-    id: 'lum-horl-04',
-    slug: 'collier-soleil-dor',
-    name: 'Collier Soleil d’Or',
-    subtitle: 'Maille Forçat & Médaille Martelée',
-    category: 'horlogerie',
-    categoryLabel: 'Joaillerie & Horlogerie',
-    priceMAD: 9800,
-    rating: 4.88,
-    reviewsCount: 35,
-    image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset3],
-    description: "Une médaille d'or texturée à la main selon la technique ancestrale du martelage, capturant chaque éclat de lumière avec une douceur organique.",
-    details: {
-      origin: 'Casablanca',
-      composition: 'Or 18 carats (750/1000), longueur chaîne 42 cm.'
-    },
-    variants: [
-      { id: 'v-col-or', name: 'Or Jaune Brossé', type: 'color', value: 'Or Jaune' },
-    ],
-    inStock: true,
-    stockCount: 10,
-    tags: ['Intemporel']
-  },
-
-  // 14. MANTEAU ARCHITECTURAL EN CACHEMIRE NOIR
-  {
-    id: 'lum-cout-01',
-    slug: 'manteau-architectural-cachemire',
-    name: 'Manteau Architectural en Cachemire',
-    subtitle: 'Double Face Pur Cachemire & Lignes Épurées',
-    category: 'couture',
-    categoryLabel: 'Haute Couture',
-    priceMAD: 16800,
-    originalPriceMAD: 18500,
-    rating: 4.97,
-    reviewsCount: 54,
-    image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [
-      lumiAsset4,
-      lumiAsset1,
-    ],
-    description: "La pureté sculpturale incarnée. Confectionné dans un tissu double face 100% pur cachemire de Mongolie, cousu main sans doublure pour un tombé vaporeux et une douceur sans égale. Col tailleur minimaliste et boutonnage invisible.",
-    details: {
-      origin: 'Ateliers de Paris',
-      composition: '100% Pur Cachemire double-face, boutons corne véritable.',
-      careInstructions: 'Nettoyage à sec spécialisé chez un maître teinturier.'
-    },
-    variants: [
-      { id: 'v-sz-36', name: 'Taille 36 (FR)', type: 'size', value: '36' },
-      { id: 'v-sz-38', name: 'Taille 38 (FR)', type: 'size', value: '38' },
-      { id: 'v-sz-40', name: 'Taille 40 (FR)', type: 'size', value: '40' },
-      { id: 'v-sz-42', name: 'Taille 42 (FR)', type: 'size', value: '42' },
-    ],
-    inStock: true,
-    stockCount: 5,
-    isFeatured: true,
-    isNew: true,
-    tags: ['Couture', 'Cachemire Noble']
-  },
-
-  // 15. ROBE DRAPÉE EN SOIE DORÉE
-  {
-    id: 'lum-cout-02',
-    slug: 'robe-drapee-soie-doree',
-    name: 'Robe Drapée en Soie Dorée',
-    subtitle: 'Crêpe de Soie Lourde & Corsage Structuré',
-    category: 'couture',
-    categoryLabel: 'Haute Couture',
-    priceMAD: 14500,
-    rating: 4.99,
     reviewsCount: 68,
-    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1100&q=85',
+    image: JEWELRY_IMAGES.cuffOcean,
     galleryImages: [
-      lumiAsset1,
-      lumiAsset4,
+      JEWELRY_IMAGES.cuffOcean,
+      JEWELRY_IMAGES.earringTigereye,
     ],
-    description: "Une silhouette de déesse contemporaine. Drapé sculptural réalisé à la main sur mannequin en crêpe de soie italienne champagne doré, avec traîne fluide asymétrique et taille marquée par un corset baleiné invisible.",
+    description:
+      "Un dialogue parfait entre la force sculpturale de la Manchette Terre Mère et le balancement minéral des Boucles Horizons. L'alliance ultime de l'or solaire et de l'œil de tigre.",
     details: {
-      origin: 'Paris & Marrakech',
-      composition: '100% Crêpe de Chine de soie naturelle 40 mommes.',
-      careInstructions: 'Pressing de luxe uniquement.'
+      origin: 'Essaouira & Marrakech',
+      composition: 'Bronze doré 24 carats, cauris ciselés, œil de tigre naturel.',
+      dimensions: 'Manchette taille ajustable + Paire de boucles 8,2 cm',
     },
     variants: [
-      { id: 'v-robe-36', name: 'Taille 36', type: 'size', value: '36' },
-      { id: 'v-robe-38', name: 'Taille 38', type: 'size', value: '38' },
-      { id: 'v-robe-40', name: 'Taille 40', type: 'size', value: '40' },
-    ],
-    inStock: true,
-    stockCount: 4,
-    isFeatured: true,
-    tags: ['Gala', 'Couture Signature']
-  },
-
-  // 16. VESTE SMOKING TAILLEUR
-  {
-    id: 'lum-cout-03',
-    slug: 'veste-smoking-tailleur',
-    name: 'Veste Smoking Tailleur Soirée',
-    subtitle: 'Laine Froide Super 150 & Revers Satin',
-    category: 'couture',
-    categoryLabel: 'Haute Couture',
-    priceMAD: 9200,
-    rating: 4.90,
-    reviewsCount: 31,
-    image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset4],
-    description: "L'allure androgyne absolue. Veste tailleur croisée aux épaules nettes, confectionnée en drap de laine vierge et parements en satin duchesse.",
-    details: {
-      origin: 'Paris',
-      composition: '100% Laine Super 150s, doublure en sergé de soie.',
-    },
-    variants: [
-      { id: 'v-smok-38', name: 'Taille 38', type: 'size', value: '38' },
-      { id: 'v-smok-40', name: 'Taille 40', type: 'size', value: '40' },
-      { id: 'v-smok-42', name: 'Taille 42', type: 'size', value: '42' },
-    ],
-    inStock: true,
-    stockCount: 8,
-    tags: ['Smoking', 'Iconique']
-  },
-
-  // 17. CHEMISE EN SOIE NATURELLE VOLUTE
-  {
-    id: 'lum-cout-04',
-    slug: 'chemise-soie-volute',
-    name: 'Chemise en Soie Volute',
-    subtitle: 'Satin de Soie Crème & Col Lavallière',
-    category: 'couture',
-    categoryLabel: 'Haute Couture',
-    priceMAD: 4900,
-    rating: 4.86,
-    reviewsCount: 45,
-    image: 'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset4],
-    description: "Élégance fluide pour le jour et le soir. Satin de soie lavé offrant un toucher soyeux mat, poignets mousquetaires et ruban amovible.",
-    details: {
-      origin: 'Casablanca',
-      composition: '100% Soie de mûrier.'
-    },
-    variants: [
-      { id: 'v-chem-s', name: 'Taille S', type: 'size', value: 'S' },
-      { id: 'v-chem-m', name: 'Taille M', type: 'size', value: 'M' },
-      { id: 'v-chem-l', name: 'Taille L', type: 'size', value: 'L' },
+      { id: 'v-par-oc-std', name: 'Ensemble Standard (Manchette M)', type: 'size', value: 'Standard M' },
+      { id: 'v-par-oc-l', name: 'Ensemble Grand Poignet (Manchette L)', type: 'size', value: 'Large L' },
     ],
     inStock: true,
     stockCount: 14,
-    tags: ['Soie Pure']
+    isFeatured: true,
+    has3DModel: true,
+    modelType: 'jewelry',
+    tags: ['Économie 20%', 'Duo Solaire'],
   },
 
-  // 18. BOUGIE SCULPTURALE CIRE VÉGÉTALE 500G
+  // 11. BAGUE CHEVALIÈRE AFRIQUE MARTELÉE
   {
-    id: 'lum-mais-01',
-    slug: 'bougie-sculpturale-500g',
-    name: 'Bougie Sculpturale Cire Végétale',
-    subtitle: 'Céramique Noire Mate & Notes Oud Solaire',
-    category: 'maison',
-    categoryLabel: 'Objets de Maison',
-    priceMAD: 1250,
-    rating: 4.93,
-    reviewsCount: 112,
-    image: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset0],
-    description: "Coulée à la main dans un pot en grès émaillé noir mat fabriqué par nos céramistes à Safi. Trois mèches en coton pur pour 80 heures de combustion embaumant votre intérieur d'effluves d'ambre chaud et de bois de santal.",
+    id: 'lum-bij-11',
+    slug: 'bague-chevaliere-afrique-martelee',
+    name: 'Bague Chevalière Afrique Martelée',
+    subtitle: 'Anneau Ouvert Or 24K à Texture Organique',
+    category: 'bagues',
+    categoryLabel: 'Bagues Sculptées',
+    priceMAD: 690,
+    rating: 4.90,
+    reviewsCount: 54,
+    image: JEWELRY_IMAGES.earringTigereye,
+    galleryImages: [
+      JEWELRY_IMAGES.earringTigereye,
+      JEWELRY_IMAGES.torqueSovereign,
+    ],
+    description:
+      "Reprenant l'exact relief martelé au marteau d'orfèvre du pendentif Horizons, cette bague chevalière s'adapte à tous les doigts avec présence et caractère.",
     details: {
-      origin: 'Safi & Grasse',
-      composition: '100% Cire de soja et coco sans OGM, parfums de Grasse sans phtalates.',
-      dimensions: '500g - Diamètre 13 cm x Hauteur 11 cm - Durée 80h'
+      origin: 'Atelier Lumière · Casablanca',
+      composition: 'Laiton massif doré 24K (5 microns haute résistance).',
+      dimensions: 'Plateau 2,2 cm · Anneau ajustable du 50 au 60',
     },
     variants: [
-      { id: 'v-boug-oud', name: 'Parfum Oud Solaire', type: 'finish', value: 'Oud Solaire' },
-      { id: 'v-boug-fig', name: 'Parfum Figue Sauvage & Cèdre', type: 'finish', value: 'Figue & Cèdre' },
+      { id: 'v-bag-52-56', name: 'Tailles 52 à 56 (Ajustable)', type: 'size', value: '52–56' },
+      { id: 'v-bag-57-62', name: 'Tailles 57 à 62 (Ajustable)', type: 'size', value: '57–62' },
     ],
     inStock: true,
-    stockCount: 30,
-    tags: ['Maison', 'Artisanat']
+    stockCount: 28,
+    tags: ['Ajustable', 'Mixte'],
   },
 
-  // 19. DIFFUSEUR CÉRAMIQUE NOIRE & LAITON
+  // 12. BAGUE SPIRALE CAURI DORÉ
   {
-    id: 'lum-mais-02',
-    slug: 'diffuseur-ceramique-laiton',
-    name: 'Diffuseur Architectural Laiton',
-    subtitle: 'Nébulisation à Froid & Écrin Laiton Brossé',
-    category: 'maison',
-    categoryLabel: 'Objets de Maison',
-    priceMAD: 2800,
-    rating: 4.95,
-    reviewsCount: 34,
-    image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset2],
-    description: "Une pièce de design contemporain qui purifie et parfume l'atmosphère sans eau ni chaleur, préservant l'intégrité des huiles essentielles les plus nobles.",
+    id: 'lum-bij-12',
+    slug: 'bague-spirale-cauri-dore',
+    name: 'Bague Spirale Cauri Doré',
+    subtitle: 'Double Tour Fil d’Or & Coquillage Cauri Sculpté',
+    category: 'bagues',
+    categoryLabel: 'Bagues Sculptées',
+    priceMAD: 640,
+    rating: 4.88,
+    reviewsCount: 47,
+    image: JEWELRY_IMAGES.cuffOcean,
+    galleryImages: [
+      JEWELRY_IMAGES.cuffOcean,
+      JEWELRY_IMAGES.torqueInfinity,
+    ],
+    description:
+      "La petite sœur joaillière de la Manchette Terre Mère. Deux tours fins viennent encadrer un minuscule cauri moulé sur nature en or jaune brillant.",
     details: {
-      origin: 'Casablanca',
-      dimensions: 'Hauteur 24 cm, socle 10 cm'
+      origin: 'Essaouira',
+      composition: 'Vermeil or 18K sur base argent.',
+      dimensions: 'Hauteur sur doigt 1,8 cm',
     },
     variants: [
-      { id: 'v-diff-or', name: 'Laiton Or Doré', type: 'color', value: 'Laiton Or' },
-      { id: 'v-diff-noir', name: 'Laiton Patiné Noir', type: 'color', value: 'Noir Patiné' },
+      { id: 'v-bc-std', name: 'Taille S/M (50–54)', type: 'size', value: 'S/M' },
+      { id: 'v-bc-l', name: 'Taille M/L (55–60)', type: 'size', value: 'M/L' },
+    ],
+    inStock: true,
+    stockCount: 25,
+    tags: ['Finesse', 'Cauri'],
+  },
+
+  // 13. BAGUE ONDE CONTINUE
+  {
+    id: 'lum-bij-13',
+    slug: 'bague-onde-continue',
+    name: 'Bague Onde Continue',
+    subtitle: 'Fil Sculptural Deux Doigts Plaqué Or',
+    category: 'bagues',
+    categoryLabel: 'Bagues Sculptées',
+    priceMAD: 720,
+    rating: 4.93,
+    reviewsCount: 39,
+    image: JEWELRY_IMAGES.earringCurve,
+    galleryImages: [
+      JEWELRY_IMAGES.earringCurve,
+      JEWELRY_IMAGES.earcuffSun,
+    ],
+    description:
+      "Une courbe ruban aérienne qui ondule entre l'index et le majeur comme un bijou de main sculptural. Chaque courbe reflète la lumière sous un angle différent.",
+    details: {
+      origin: 'Paris & Marrakech',
+      composition: 'Laiton poli miroir baigné dans l’or 24 carats.',
+      dimensions: 'Largeur 3,4 cm · Épaisseur fil 2,5 mm',
+    },
+    variants: [
+      { id: 'v-bo-m', name: 'Taille Standard (54)', type: 'size', value: '54' },
+      { id: 'v-bo-l', name: 'Taille Grande (58)', type: 'size', value: '58' },
     ],
     inStock: true,
     stockCount: 16,
-    tags: ['Design', 'Bien-être']
+    isNew: true,
+    tags: ['Contemporain', 'Deux Doigts'],
   },
 
-  // 20. COFFRET DÉGUSTATION THÉ PRÉCIEUX
+  // 14. BAGUE COURONNE SOLAIRE
   {
-    id: 'lum-mais-03',
-    slug: 'coffret-the-precieux',
-    name: 'Coffret Grand Cru Thé de l’Atlas',
-    subtitle: 'Boîtes Laquées & Sélection Rares Récoltes',
-    category: 'maison',
-    categoryLabel: 'Objets de Maison',
-    priceMAD: 1650,
-    rating: 4.88,
-    reviewsCount: 52,
-    image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset0],
-    description: "Quatre thés d'exception sélectionnés auprès de micro-plantations : Thé Blanc Jasmin Impérial, Menthe Nanah Sauvage des montagnes, Oolong Ambré et Thé Noir Rose & Safran de Taliouine.",
+    id: 'lum-bij-14',
+    slug: 'bague-couronne-solaire',
+    name: 'Bague Couronne Solaire',
+    subtitle: 'Tiges Radiales Serties de Micro-Perles d’Or',
+    category: 'bagues',
+    categoryLabel: 'Bagues Sculptées',
+    priceMAD: 680,
+    rating: 4.87,
+    reviewsCount: 44,
+    image: JEWELRY_IMAGES.earcuffSun,
+    galleryImages: [JEWELRY_IMAGES.earcuffSun],
+    description:
+      "Inspirée par le bijou d'oreille Rayons Solaires, cette bague déploie sept rayons graphiques autour d'un anneau ouvert d'une finesse absolue.",
     details: {
-      origin: 'Maroc & Asie',
-      composition: '4 boîtes hermétiques de 60g, cuillère mesure en laiton martelé.'
+      origin: 'Marrakech',
+      composition: 'Or fin 18 carats sur laiton de joaillerie.',
+      dimensions: 'Envergure 2,4 cm',
     },
     variants: [
-      { id: 'v-the-standard', name: 'Coffret 4 Thés', type: 'volume', value: '4x60g' },
+      { id: 'v-bcs-std', name: 'Ajustable 52–58', type: 'size', value: '52–58' },
+    ],
+    inStock: true,
+    stockCount: 21,
+    tags: ['Solaire', 'Fin'],
+  },
+
+  // 15. BRACELET JONC INFINTÉ & CAURI
+  {
+    id: 'lum-bij-15',
+    slug: 'bracelet-jonc-infini-cauri',
+    name: 'Bracelet Jonc Infini & Cauri',
+    subtitle: 'Jonc Ouvert Rigide avec Fermoir Nœud Central',
+    category: 'bracelets',
+    categoryLabel: 'Manchettes & Bracelets',
+    priceMAD: 1120,
+    rating: 4.95,
+    reviewsCount: 77,
+    image: JEWELRY_IMAGES.torqueInfinity,
+    galleryImages: [
+      JEWELRY_IMAGES.torqueInfinity,
+      JEWELRY_IMAGES.cuffOcean,
+    ],
+    description:
+      "La déclinaison poignet du célèbre Collier Nœud Infini. Un jonc épuré qui s'ouvre d'un geste subtil et met en scène le nœud en huit et son cauri naturel au centre du poignet.",
+    details: {
+      origin: 'Casablanca',
+      composition: 'Laiton doré 24K & cauri poli à la cire naturelle.',
+      dimensions: 'Tour intérieur 16,5 cm (ajustable)',
+    },
+    variants: [
+      { id: 'v-ji-s', name: 'Poignet Fin (15–16 cm)', type: 'size', value: 'S' },
+      { id: 'v-ji-m', name: 'Poignet Standard (16,5–18 cm)', type: 'size', value: 'M' },
     ],
     inStock: true,
     stockCount: 20,
-    tags: ['Gastronomie', 'Cadeau']
+    tags: ['Jonc Rigide', 'Cauri'],
   },
 
-  // 21. COUPE EN MARBRE NOIR POLI
+  // 16. BRACELET CHAÎNE MÉDAILLON ÉMAIL
   {
-    id: 'lum-mais-04',
-    slug: 'coupe-marbre-noir-poli',
-    name: 'Coupe Sculpturale en Marbre Marquina',
-    subtitle: 'Marbre Noir Massif Taillé dans la Masse',
-    category: 'maison',
-    categoryLabel: 'Objets de Maison',
-    priceMAD: 3200,
-    rating: 4.96,
-    reviewsCount: 19,
-    image: 'https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset2],
-    description: "Chaque pièce est unique, révélant les veinures blanches naturelles du marbre noir espagnol Marquina. Finition polie satinée à la main.",
+    id: 'lum-bij-16',
+    slug: 'bracelet-chaine-medaillon-email',
+    name: 'Bracelet Chaîne Médaillon Émail',
+    subtitle: 'Maillons Forçat Dorés & Pendentif Afrique Corail',
+    category: 'bracelets',
+    categoryLabel: 'Manchettes & Bracelets',
+    priceMAD: 780,
+    rating: 4.86,
+    reviewsCount: 51,
+    image: JEWELRY_IMAGES.earringArcs,
+    galleryImages: [JEWELRY_IMAGES.earringArcs],
+    description:
+      "Un bracelet gourmette raffiné animé par notre pendentif émaillé corail et feuilles d'or. Se porte seul en touche colorée ou accumulé avec une manchette dorée.",
     details: {
-      origin: 'Ateliers de Marrakech',
-      dimensions: 'Diamètre 30 cm x Hauteur 8 cm, Poids 4.2 kg'
+      origin: 'Fès & Casablanca',
+      composition: 'Chaîne plaquée or 24K, médaille émaillée à la main.',
+      dimensions: 'Longueur réglable 16 à 19 cm',
     },
     variants: [
-      { id: 'v-marbre-unique', name: 'Marbre Nero Marquina', type: 'color', value: 'Noir Veiné' },
+      { id: 'v-bcme-cor', name: 'Émail Corail Feu', type: 'color', value: 'Corail' },
+      { id: 'v-bcme-tur', name: 'Émail Bleu Lagon', type: 'color', value: 'Bleu Lagon' },
     ],
     inStock: true,
-    stockCount: 7,
-    tags: ['Art de la Table', 'Sculpture']
+    stockCount: 30,
+    tags: ['Accumulation', 'Émail'],
   },
 
-  // 22. GANTS EN AGNEAU PLONGÉ & CACHEMIRE
+  // 17. MANCHETTE ONDES ARCHITECTURALES
   {
-    id: 'lum-maroq-05',
-    slug: 'gants-agneau-plonge',
-    name: 'Gants en Agneau Plongé Doublés Cachemire',
-    subtitle: 'Cuir Ultra Souple & Finition Clous Dorés',
-    category: 'maroquinerie',
-    categoryLabel: 'Maroquinerie d’Exception',
-    priceMAD: 1850,
-    rating: 4.89,
-    reviewsCount: 28,
-    image: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset2],
-    description: "Une seconde peau protectrice. Cuir d'agneau pleine fleur d'une souplesse incomparable avec doublure tricotée en 100% pur cachemire écru.",
+    id: 'lum-bij-17',
+    slug: 'manchette-ondes-architecturales',
+    name: 'Manchette Ondes Architecturales',
+    subtitle: 'Triple Fil d’Or Croisé en Sculpture Libre',
+    category: 'bracelets',
+    categoryLabel: 'Manchettes & Bracelets',
+    priceMAD: 1380,
+    rating: 4.94,
+    reviewsCount: 46,
+    image: JEWELRY_IMAGES.earringCurve,
+    galleryImages: [JEWELRY_IMAGES.earringCurve, JEWELRY_IMAGES.cuffOcean],
+    description:
+      "Trois rubans de laiton doré forgés à chaud s'entrelacent autour du poignet pour former une manchette ajourée qui laisse respirer la peau.",
     details: {
       origin: 'Casablanca',
-      composition: 'Cuir d’agneau nappa, doublure 100% cachemire.'
+      composition: 'Laiton forgé doré à l’or fin 24 carats.',
+      dimensions: 'Largeur 6,5 cm · Ajustable',
     },
     variants: [
-      { id: 'v-gant-7', name: 'Taille 7', type: 'size', value: '7' },
-      { id: 'v-gant-75', name: 'Taille 7.5', type: 'size', value: '7.5' },
-      { id: 'v-gant-8', name: 'Taille 8', type: 'size', value: '8' },
+      { id: 'v-moa-std', name: 'Or Satiné Standard', type: 'finish', value: 'Or Satiné' },
     ],
     inStock: true,
-    stockCount: 18,
-    tags: ['Accessoire Hiver']
+    stockCount: 14,
+    tags: ['Sculptural', 'Soirée'],
   },
 
-  // 23. ÉTOLE EN TWILL DE SOIE IMPRIMÉE
+  // 18. COLLIER RAS-DU-COU CHAÎNE & CAURIS
   {
-    id: 'lum-cout-05',
-    slug: 'etole-twill-soie-lumieres',
-    name: 'Étole en Twill de Soie « Constellation »',
-    subtitle: 'Carré 90x90cm Roulotté Main',
-    category: 'couture',
-    categoryLabel: 'Haute Couture',
-    priceMAD: 2900,
+    id: 'lum-bij-18',
+    slug: 'collier-ras-du-cou-cauris',
+    name: 'Collier Ras-du-Cou Couronne de Cauris',
+    subtitle: 'Cinq Cauris Dorés Suspendus sur Maille Serpent',
+    category: 'colliers',
+    categoryLabel: 'Colliers & Torques',
+    priceMAD: 1450,
+    rating: 4.92,
+    reviewsCount: 62,
+    image: JEWELRY_IMAGES.torqueSovereign,
+    galleryImages: [JEWELRY_IMAGES.torqueSovereign, JEWELRY_IMAGES.cuffOcean],
+    description:
+      "Cinq coquillages cauris moulés en laiton doré rythment une souple chaîne serpent plate épousant le creux des clavicules.",
+    details: {
+      origin: 'Essaouira & Dakar',
+      composition: 'Plaqué or 24K sur acier bijoutier.',
+      dimensions: 'Longueur 38 cm + chaînette d’extension 5 cm',
+    },
+    variants: [
+      { id: 'v-rcc-or', name: 'Tout Or 24K', type: 'finish', value: 'Tout Or' },
+      { id: 'v-rcc-mix', name: 'Or & Cauris Naturels', type: 'finish', value: 'Mixte Naturel' },
+    ],
+    inStock: true,
+    stockCount: 23,
+    tags: ['Ras-du-cou', 'Été'],
+  },
+
+  // 19. SAUTOIR MÉDAILLON ŒIL DE TIGRE
+  {
+    id: 'lum-bij-19',
+    slug: 'sautoir-medaillon-oeil-de-tigre',
+    name: 'Sautoir Médaillon Horizons',
+    subtitle: 'Longue Chaîne 65 cm & Grande Pierre Œil de Tigre',
+    category: 'colliers',
+    categoryLabel: 'Colliers & Torques',
+    priceMAD: 1290,
+    rating: 4.91,
+    reviewsCount: 55,
+    image: JEWELRY_IMAGES.earringTigereye,
+    galleryImages: [JEWELRY_IMAGES.earringTigereye, JEWELRY_IMAGES.earringPyramid],
+    description:
+      "Un sautoir lumineux mettant à l'honneur la silhouette texturée d'Afrique prolongée d'un grand anneau où flotte une sphère d'Œil de Tigre.",
+    details: {
+      origin: 'Marrakech',
+      composition: 'Laiton doré 24K, pierre naturelle 12 mm.',
+      dimensions: 'Chaîne 65 cm · Pendentif 8,5 cm',
+    },
+    variants: [
+      { id: 'v-saut-65', name: 'Chaîne 65 cm', type: 'size', value: '65 cm' },
+      { id: 'v-saut-75', name: 'Chaîne Longue 75 cm', type: 'size', value: '75 cm' },
+    ],
+    inStock: true,
+    stockCount: 19,
+    tags: ['Sautoir', 'Œil de Tigre'],
+  },
+
+  // 20. COLLIER PYRAMIDE FINE
+  {
+    id: 'lum-bij-20',
+    slug: 'collier-pendentif-pyramide-fine',
+    name: 'Collier Pendentif Pyramide Fine',
+    subtitle: 'Chaîne Maillon Fin & Triangle Afrique Ajouré',
+    category: 'colliers',
+    categoryLabel: 'Colliers & Torques',
+    priceMAD: 980,
+    rating: 4.89,
+    reviewsCount: 48,
+    image: JEWELRY_IMAGES.earringPyramid,
+    galleryImages: [JEWELRY_IMAGES.earringPyramid],
+    description:
+      "Le charme graphique des Créoles Pyramide décliné en pendentif délicat pour habiller un décolleté en V avec justesse et éclat.",
+    details: {
+      origin: 'Rabat',
+      composition: 'Vermeil or 18 carats.',
+      dimensions: 'Chaîne 45 cm réglable · Pendentif 3,8 cm',
+    },
+    variants: [
+      { id: 'v-cpy-45', name: 'Chaîne 45 cm', type: 'size', value: '45 cm' },
+    ],
+    inStock: true,
+    stockCount: 29,
+    tags: ['Minimaliste', 'Cadeau Idéal'],
+  },
+
+  // 21. COLLIER ONDE ARCHITECTURAL
+  {
+    id: 'lum-bij-21',
+    slug: 'collier-onde-architectural',
+    name: 'Collier Onde Architectural',
+    subtitle: 'Tour de Cou Souple à Courbe Sculptée',
+    category: 'colliers',
+    categoryLabel: 'Colliers & Torques',
+    priceMAD: 1620,
     rating: 4.94,
-    reviewsCount: 41,
-    image: 'https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [lumiAsset1],
-    description: "Dessinée à la plume dans nos ateliers parisiens, représentant les zelliges géométriques fusionnés aux constellations du ciel saharien. Roulotté à la française confectionné à la main.",
+    reviewsCount: 42,
+    image: JEWELRY_IMAGES.earringCurve,
+    galleryImages: [JEWELRY_IMAGES.earringCurve, JEWELRY_IMAGES.torqueInfinity],
+    description:
+      "Façonné d'un seul fil continu de bronze doré, ce tour de cou fluide vient dessiner une arabesque asymétrique sur la clavicule.",
     details: {
-      origin: 'Lyon & Paris',
-      composition: '100% Soie de mûrier 16 mommes.',
-      dimensions: '90 cm x 90 cm'
+      origin: 'Casablanca & Paris',
+      composition: 'Bronze d’art plaqué or 24 carats.',
+      dimensions: 'Ouverture arrière discrète · Diamètre 13,5 cm',
     },
     variants: [
-      { id: 'v-soie-nuit', name: 'Bleu Nuit & Or', type: 'color', value: 'Bleu Nuit & Or' },
-      { id: 'v-soie-sable', name: 'Sable Doré & Ébène', type: 'color', value: 'Sable & Ébène' },
+      { id: 'v-coa-or', name: 'Or Brossé Couture', type: 'finish', value: 'Or Brossé' },
     ],
     inStock: true,
-    stockCount: 22,
-    tags: ['Soie', 'Cadeau Idéal']
+    stockCount: 12,
+    tags: ['Couture', 'Édition Limitée'],
   },
 
-  // 24. COFFRET DÉCOUVERTE EXTRAITS DE PARFUM
+  // 22. BOUCLES COURONNE ÉTOILÉE SOLAIRE
   {
-    id: 'lum-perf-06',
-    slug: 'coffret-decouverte-extraits',
-    name: 'Coffret Découverte 5 Extraits Absolus',
-    subtitle: '5 x 10ml en Vaporisateurs Sac Cuir',
-    category: 'parfumerie',
-    categoryLabel: 'Haute Parfumerie',
-    priceMAD: 1800,
-    originalPriceMAD: 2100,
-    rating: 4.98,
-    reviewsCount: 189,
-    image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1100&q=85',
-    galleryImages: [
-      lumiAsset0,
-      lumiAsset2
-    ],
-    description: "L'initiation idéale à l'univers olfactif de Lumière Store. Contient nos 5 fragrances phares (Élixir de Lumière, Ambre Noir, Rose du Crépuscule, Bois Sacré, Néroli Impérial) présentées dans des étuis en cuir véritable rechargeables.",
+    id: 'lum-bij-22',
+    slug: 'boucles-clous-soleil-mini',
+    name: 'Boucles Clous Éclats Solaires',
+    subtitle: 'Paire de Mini Rayons d’Or 18K pour le Lobe',
+    category: 'boucles',
+    categoryLabel: "Boucles & Bijoux d'Oreille",
+    priceMAD: 650,
+    rating: 4.90,
+    reviewsCount: 71,
+    image: JEWELRY_IMAGES.earcuffSun,
+    galleryImages: [JEWELRY_IMAGES.earcuffSun],
+    description:
+      "Conçues pour être associées au bijou d'oreille Rayons Solaires ou portées en solitaire discret, ces boucles clous diffusent cinq rayons lumineux autour du lobe.",
     details: {
-      origin: 'Grasse & Casablanca',
-      dimensions: '5 vaporisateurs nomades de 10ml avec étuis cuir.'
+      origin: 'Marrakech',
+      composition: 'Vermeil or 18K, poussoirs sécurisés.',
+      dimensions: 'Envergure 2,2 cm',
     },
     variants: [
-      { id: 'v-coff-cuir-noir', name: 'Étuis Cuir Noir Ébène', type: 'color', value: 'Noir Ébène' },
-      { id: 'v-coff-cuir-fauve', name: 'Étuis Cuir Fauve', type: 'color', value: 'Cuir Fauve' },
+      { id: 'v-bcsm-or', name: 'Paire Or Vermeil', type: 'finish', value: 'Or Vermeil' },
     ],
     inStock: true,
-    stockCount: 40,
+    stockCount: 36,
+    tags: ['Discret', 'Duo Ear-Cuff'],
+  },
+
+  // 23. PARURE LUMIÈRE D'ÉMAIL & CORAIL
+  {
+    id: 'lum-bij-23',
+    slug: 'parure-lumiere-email-corail',
+    name: "Parure Lumière d'Émail & Corail",
+    subtitle: 'Boucles Arcs Émaillés + Bracelet Chaîne Assorti',
+    category: 'parures',
+    categoryLabel: "Parures d'Apparat",
+    priceMAD: 1490,
+    originalPriceMAD: 1670,
+    rating: 4.95,
+    reviewsCount: 38,
+    image: JEWELRY_IMAGES.earringArcs,
+    galleryImages: [JEWELRY_IMAGES.earringArcs, JEWELRY_IMAGES.torqueInfinity],
+    description:
+      "Un coffret vibrant célébrant l'art de l'émail grand feu associé à l'éclat solaire du laiton doré 24 carats.",
+    details: {
+      origin: 'Fès & Casablanca',
+      composition: 'Laiton doré 24K & émail artisanal.',
+      dimensions: 'Coffret complet 2 pièces avec certificat',
+    },
+    variants: [
+      { id: 'v-ple-corail', name: 'Émail Corail & Feuille d’Or', type: 'color', value: 'Corail & Or' },
+    ],
+    inStock: true,
+    stockCount: 16,
+    tags: ['Parure', 'Artisanat'],
+  },
+
+  // 24. COFFRET TRIO HÉRITAGE VELOURS (PARURE COMPLÈTE)
+  {
+    id: 'lum-bij-24',
+    slug: 'coffret-trio-heritage-velours',
+    name: 'Coffret Trio Héritage Velours',
+    subtitle: 'Torque Nœud Infini + Manchette Spirale + Rayons Solaires',
+    category: 'parures',
+    categoryLabel: "Parures d'Apparat",
+    priceMAD: 2350,
+    originalPriceMAD: 2890,
+    rating: 4.99,
+    reviewsCount: 109,
+    image: JEWELRY_IMAGES.torqueInfinity,
+    galleryImages: [
+      JEWELRY_IMAGES.torqueInfinity,
+      JEWELRY_IMAGES.cuffOcean,
+      JEWELRY_IMAGES.earcuffSun,
+      JEWELRY_IMAGES.torqueSovereign,
+    ],
+    description:
+      "Notre écrin le plus convoité pour les grands événements et présents d'exception. Réunit nos trois icônes d'orfèvrerie dans un coffret capitonné velours avec pochons individuels et chamoisine.",
+    details: {
+      origin: 'Atelier Lumière · Casablanca',
+      composition: 'Or fin 24 carats sur laiton massif, cauri naturel sélectionné.',
+      dimensions: 'Coffret grand format 30 x 24 x 8 cm',
+    },
+    variants: [
+      { id: 'v-trio-velours', name: 'Écrin Velours Rubis & Or 24K', type: 'finish', value: 'Velours Rubis' },
+      { id: 'v-trio-noir', name: 'Écrin Velours Ébène & Or 24K', type: 'finish', value: 'Velours Ébène' },
+    ],
+    inStock: true,
+    stockCount: 14,
     isFeatured: true,
     isNew: true,
-    tags: ['Best-seller', 'Coffret Cadeau']
-  }
+    has3DModel: true,
+    modelType: 'torque',
+    tags: ['Coffret Cadeau', 'Best-seller', 'Mariage'],
+  },
 ];
 
 export const DISCOUNT_CODES = [
   { code: 'LUMIERE10', percentage: 10, minSpendMAD: 1000, description: '10% de réduction sur votre commande (Dès 1 000 MAD)' },
   { code: 'BIENVENUE', fixedMAD: 250, minSpendMAD: 1500, description: '250 MAD offerts pour votre première acquisition (Dès 1 500 MAD)' },
-  { code: 'VIP2026', percentage: 15, minSpendMAD: 3000, description: 'Privilège VIP : 15% de réduction exclusive (Dès 3 000 MAD)' }
+  { code: 'VIP2026', percentage: 15, minSpendMAD: 3000, description: 'Privilège VIP : 15% de réduction exclusive (Dès 3 000 MAD)' },
 ];

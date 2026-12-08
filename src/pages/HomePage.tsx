@@ -1,355 +1,297 @@
-import lumiAsset0 from '../assets/images/product_perfume_elixir_1792768475631.jpg';
-import lumiAsset1 from '../assets/images/collection_leather_goods_1792768477250.jpg';
-import lumiAsset2 from '../assets/images/collection_haute_horlogerie_1792768477398.jpg';
-import lumiAsset3 from '../assets/images/collection_haute_couture_1792768476829.jpg';
-import lumiAsset4 from '../assets/images/hero_editorial_lumiere_1792768475045.jpg';
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { CinematicHeroExperience } from '../components/video/CinematicHeroExperience';
 import { ProductCard } from '../components/shop/ProductCard';
+import { ArrowRight, Sparkles, ShieldCheck, Truck, Award } from 'lucide-react';
 import { ProductCategory } from '../types';
-import { 
-  ArrowRight, 
-  Sparkles, 
-  ShieldCheck, 
-  Truck, 
-  Award, 
-  Clock, 
-  Compass, 
-  ChevronRight,
-  Eye
-} from 'lucide-react';
+import { JEWELRY_IMAGES } from '../data/products';
 
 export const HomePage: React.FC = () => {
   const { products, navigateTo } = useStore();
   const [selectedFilter, setSelectedFilter] = useState<'all' | ProductCategory>('all');
 
-  const featuredProducts = products.filter(p => p.isFeatured);
-  const filteredProducts = selectedFilter === 'all'
-    ? featuredProducts.slice(0, 8)
-    : products.filter(p => p.category === selectedFilter).slice(0, 8);
+  const featuredProducts = products
+    .filter((p) => {
+      if (selectedFilter === 'all') return p.isFeatured;
+      return p.category === selectedFilter;
+    })
+    .slice(0, 8);
 
-  const collections = [
+  const editorialCollections = [
     {
-      id: 'parfumerie',
-      title: 'Haute Parfumerie',
-      subtitle: 'Extraits absolus distillés à Grasse et Marrakech',
-      image: lumiAsset0,
-      count: '6 Créations'
+      id: 'colliers' as ProductCategory,
+      title: 'Colliers & Torques',
+      subtitle: 'Médaillons martelés & Cauris naturels',
+      image: JEWELRY_IMAGES.torqueSovereign,
+      count: '5 Pièces',
     },
     {
-      id: 'maroquinerie',
-      title: "Maroquinerie d'Exception",
-      subtitle: 'Veau grainé pleine fleur et fermoirs sculptés à la main',
-      image: lumiAsset1,
-      count: '5 Pièces Maîtresses'
+      id: 'boucles' as ProductCategory,
+      title: 'Boucles Sculpturales',
+      subtitle: 'Ondes d’or, œil de tigre & émail',
+      image: JEWELRY_IMAGES.earringTigereye,
+      count: '6 Pièces',
     },
     {
-      id: 'horlogerie',
-      title: 'Haute Horlogerie & Joaillerie',
-      subtitle: 'Calibres squelette tourbillon et or 18 carats brossé',
-      image: lumiAsset2,
-      count: '4 Garde-Temps'
+      id: 'bracelets' as ProductCategory,
+      title: 'Manchettes Solaires',
+      subtitle: 'Double spirale & joncs rigides 24K',
+      image: JEWELRY_IMAGES.cuffOcean,
+      count: '4 Pièces',
     },
     {
-      id: 'couture',
-      title: 'Couture & Soie',
-      subtitle: 'Silhouettes architecturales en cachemire et soies précieuses',
-      image: lumiAsset3,
-      count: '5 Pièces Rares'
-    }
+      id: 'parures' as ProductCategory,
+      title: 'Parures d’Apparat',
+      subtitle: 'Coffrets cérémoniels en velours',
+      image: JEWELRY_IMAGES.torqueInfinity,
+      count: '4 Pièces',
+    },
   ];
 
   return (
-    <div className="w-full bg-[#0D0D11] text-zinc-100">
-      
-      {/* 1. Cinematic 3D / Video Hero Product Showcase */}
+    <div className="min-h-screen">
+      {/* 1. CINEMATIC VIDEO-FIRST & 3D HERO */}
       <CinematicHeroExperience />
 
-      {/* 2. Brand Trust & Moroccan Delivery Banner (Full-width clean row) */}
-      <section className="border-b border-white/10 bg-[#121218] py-8 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="flex items-center gap-3">
-            <Truck className="w-5 h-5 text-[#D4AF37] shrink-0" />
+      {/* 2. BANDEAU DE CONFIANCE MAISON */}
+      <section className="border-b border-white/10 bg-[#121217] py-4 sm:py-6 px-4 sm:px-6 lg:px-12">
+        <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 text-xs text-zinc-400">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <Award className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37] shrink-0" />
             <div>
-              <span className="text-xs font-semibold text-white block uppercase tracking-wider">
-                Livraison Express 24h
-              </span>
-              <span className="text-[11px] text-zinc-400">Casablanca, Rabat & Marrakech</span>
+              <div className="text-white font-medium">Or Fin 24 Carats</div>
+              <div className="text-[11px] sm:text-xs">Orfèvrerie d’art certifiée</div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#D4AF37] shrink-0" />
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37] shrink-0" />
             <div>
-              <span className="text-xs font-semibold text-white block uppercase tracking-wider">
-                Paiement à la Livraison
-              </span>
-              <span className="text-[11px] text-zinc-400">Règlement en espèces après vérification</span>
+              <div className="text-white font-medium">Livraison Express</div>
+              <div className="text-[11px] sm:text-xs">Gratuite dès 1 500 MAD au Maroc</div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Award className="w-5 h-5 text-[#D4AF37] shrink-0" />
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37] shrink-0" />
             <div>
-              <span className="text-xs font-semibold text-white block uppercase tracking-wider">
-                Artisanat & Pureté
-              </span>
-              <span className="text-[11px] text-zinc-400">Certificats d’authenticité numérotés</span>
+              <div className="text-white font-medium">Paiement à la Livraison</div>
+              <div className="text-[11px] sm:text-xs">Inspection de l’écrin à réception</div>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Clock className="w-5 h-5 text-[#D4AF37] shrink-0" />
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37] shrink-0" />
             <div>
-              <span className="text-xs font-semibold text-white block uppercase tracking-wider">
-                Conciergerie Privée
-              </span>
-              <span className="text-[11px] text-zinc-400">Conseillers dédiés 7j/7 sur WhatsApp</span>
+              <div className="text-white font-medium">Écrins Velours</div>
+              <div className="text-[11px] sm:text-xs">Coffret &amp; chamoisine offerts</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Curated Collections Showcase */}
-      <section className="lumi-collections py-20 px-6 max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-white/10 pb-6">
+      {/* 3. UNIVERS JOAILLIERS (ÉDITORIAL) */}
+      <section className="py-14 sm:py-24 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-4">
           <div>
-            <span className="text-[11px] uppercase tracking-[0.3em] text-[#D4AF37] font-mono block mb-2">
-              Chapitre I · Les Métiers d'Art
+            <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-[#D4AF37]">
+              Curations Maison
             </span>
-            <h2 className="text-3xl md:text-5xl font-editorial text-white">
-              Quatre Piliers d'Excellence
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-editorial text-white mt-2">
+              Nos Univers Joailliers
             </h2>
           </div>
           <button
             onClick={() => navigateTo('collections')}
-            className="mt-4 md:mt-0 flex items-center gap-2 text-xs uppercase tracking-widest text-[#D4AF37] hover:text-white transition-colors cursor-pointer group"
+            className="text-sm text-zinc-300 hover:text-[#D4AF37] flex items-center gap-2 transition-colors self-start md:self-auto cursor-pointer"
           >
-            <span>Voir Toutes les Collections</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            Explorer toutes les collections
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {collections.map((col) => (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          {editorialCollections.map((col) => (
             <div
               key={col.id}
               onClick={() => navigateTo('boutique', undefined, col.id)}
-              className="group relative h-[420px] bg-zinc-900 border border-white/10 hover:border-[#D4AF37]/50 transition-all duration-500 overflow-hidden cursor-pointer flex flex-col justify-end p-6"
+              className="group relative h-[240px] sm:h-[340px] lg:h-[420px] overflow-hidden bg-[#14141A] border border-white/10 hover:border-[#D4AF37]/50 cursor-pointer transition-all duration-500"
             >
               <img
                 src={col.image}
                 alt={col.title}
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 brightness-[0.75] group-hover:brightness-[0.85]"
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-95"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-
-              <div className="relative z-10">
-                <span className="text-[10px] uppercase font-mono tracking-widest text-[#D4AF37] block mb-1">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-6">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-[#D4AF37] block mb-1">
                   {col.count}
                 </span>
-                <h3 className="text-xl font-editorial text-white group-hover:text-amber-200 transition-colors">
+                <h3 className="text-lg sm:text-2xl font-editorial text-white mb-0.5 sm:mb-1 group-hover:text-[#F3E5AB] transition-colors">
                   {col.title}
                 </h3>
-                <p className="text-xs text-zinc-300 mt-1 line-clamp-2 leading-relaxed">
+                <p className="hidden sm:block text-xs text-zinc-300 font-light line-clamp-2">
                   {col.subtitle}
                 </p>
-                <div className="mt-4 flex items-center gap-1.5 text-[11px] font-mono text-zinc-400 group-hover:text-white transition-colors">
-                  <span>Explorer</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </div>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 4. Featured Masterpieces ("Objets de Désir") */}
-      <section className="lumi-featured py-20 px-6 bg-[#111116] border-y border-white/10">
+      {/* 4. SÉLECTION DES PIÈCES ICONIQUES */}
+      <section className="py-12 sm:py-20 px-4 sm:px-6 lg:px-12 bg-[#101015] border-y border-white/10">
         <div className="max-w-7xl mx-auto">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-5">
             <div>
-              <span className="text-[11px] uppercase tracking-[0.3em] text-[#D4AF37] font-mono block mb-2">
-                Sélection Signature
+              <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-[#D4AF37]">
+                Éditions Limitées
               </span>
-              <h2 className="text-3xl md:text-5xl font-editorial text-white">
-                Objets de Désir
+              <h2 className="text-3xl sm:text-4xl font-editorial text-white mt-2">
+                Pièces d’Exception
               </h2>
             </div>
 
-            {/* Interactive Category Filter Tabs (Zero-pill discipline) */}
-            <div className="mt-6 md:mt-0 flex items-center gap-1 p-1 bg-black/40 border border-white/10 overflow-x-auto">
+            {/* Filtres rapides par catégorie */}
+            <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setSelectedFilter('all')}
-                className={`px-3 py-1.5 text-xs font-mono tracking-wider uppercase transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs uppercase tracking-wider transition-colors cursor-pointer ${
                   selectedFilter === 'all'
                     ? 'bg-[#D4AF37] text-black font-semibold'
-                    : 'text-zinc-400 hover:text-white'
+                    : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                 }`}
               >
-                Tous
+                Sélection
               </button>
-              <button
-                onClick={() => setSelectedFilter('parfumerie')}
-                className={`px-3 py-1.5 text-xs font-mono tracking-wider uppercase transition-colors whitespace-nowrap cursor-pointer ${
-                  selectedFilter === 'parfumerie'
-                    ? 'bg-[#D4AF37] text-black font-semibold'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                Parfumerie
-              </button>
-              <button
-                onClick={() => setSelectedFilter('maroquinerie')}
-                className={`px-3 py-1.5 text-xs font-mono tracking-wider uppercase transition-colors whitespace-nowrap cursor-pointer ${
-                  selectedFilter === 'maroquinerie'
-                    ? 'bg-[#D4AF37] text-black font-semibold'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                Maroquinerie
-              </button>
-              <button
-                onClick={() => setSelectedFilter('horlogerie')}
-                className={`px-3 py-1.5 text-xs font-mono tracking-wider uppercase transition-colors whitespace-nowrap cursor-pointer ${
-                  selectedFilter === 'horlogerie'
-                    ? 'bg-[#D4AF37] text-black font-semibold'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                Horlogerie
-              </button>
-              <button
-                onClick={() => setSelectedFilter('couture')}
-                className={`px-3 py-1.5 text-xs font-mono tracking-wider uppercase transition-colors whitespace-nowrap cursor-pointer ${
-                  selectedFilter === 'couture'
-                    ? 'bg-[#D4AF37] text-black font-semibold'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
-              >
-                Couture
-              </button>
+              {(
+                [
+                  { id: 'colliers', label: 'Colliers' },
+                  { id: 'boucles', label: 'Boucles' },
+                  { id: 'bracelets', label: 'Manchettes' },
+                  { id: 'bagues', label: 'Bagues' },
+                  { id: 'parures', label: 'Parures' },
+                ] as { id: ProductCategory; label: string }[]
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  onClick={() => setSelectedFilter(cat.id)}
+                  className={`px-3 sm:px-4 py-1.5 sm:py-2 text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                    selectedFilter === cat.id
+                      ? 'bg-[#D4AF37] text-black font-semibold'
+                      : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Product Grid (3 or 4 columns) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredProducts.map((product) => (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
 
-          {/* Catalog Link */}
-          <div className="mt-12 text-center">
+          <div className="mt-10 sm:mt-12 text-center">
             <button
               onClick={() => navigateTo('boutique')}
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer"
+              className="w-full sm:w-auto px-8 py-4 border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-black font-medium text-xs tracking-widest uppercase transition-all duration-300 cursor-pointer"
             >
-              <span>Accéder à l'Intégralité du Catalogue (24 Pièces)</span>
-              <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
+              Découvrir l’Intégralité des {products.length} Bijoux
             </button>
           </div>
-
         </div>
       </section>
 
-      {/* 5. Editorial Craftsmanship & Atelier Section */}
-      <section className="py-24 px-6 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Left Column: Editorial Photo Split */}
+      {/* 5. HISTOIRE & SAVOIR-FAIRE ORFEVRE */}
+      <section className="py-16 sm:py-28 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6 relative">
-            <div className="aspect-[4/5] bg-zinc-900 border border-white/10 overflow-hidden relative">
+            <div className="aspect-[4/5] bg-[#14141A] border border-white/10 overflow-hidden">
               <img
-                src={lumiAsset4}
-                alt="Atelier Maison Lumière"
-                className="w-full h-full object-cover filter brightness-90"
+                src={JEWELRY_IMAGES.cuffOcean}
+                alt="Manchette Spirale Terre Mère — Savoir-Faire Orfèvre"
+                className="w-full h-full object-cover"
               />
-              <div className="absolute bottom-6 left-6 p-4 bg-black/80 backdrop-blur-md border border-white/10 max-w-xs">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#D4AF37] block mb-1">
-                  Atelier N°04 · Marrakech
-                </span>
-                <p className="text-xs text-zinc-300">
-                  Façonnage manuel des pièces en laiton massif et polissage miroir traditionnel.
-                </p>
+            </div>
+            <div className="hidden sm:block absolute -bottom-6 -right-6 bg-[#181820] border border-[#D4AF37]/40 p-6 max-w-xs shadow-2xl">
+              <div className="text-xs font-mono text-[#D4AF37] uppercase tracking-widest mb-1">
+                L’Atelier Casablanca
               </div>
+              <p className="text-sm text-zinc-200 font-light">
+                « Chaque cauri, chaque contour martelé au marteau célèbre l’élégance intemporelle et l’âme du continent. »
+              </p>
             </div>
           </div>
 
-          {/* Right Column: Storytelling Prose */}
-          <div className="lg:col-span-6 space-y-6">
-            <span className="text-[11px] uppercase tracking-[0.3em] text-[#D4AF37] font-mono block">
-              Chapitre II · L'Âme de la Maison
+          <div className="lg:col-span-6 lg:pl-8 space-y-5 sm:space-y-6">
+            <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#D4AF37]">
+              Philosophie Lumière
             </span>
-            <h2 className="text-3xl md:text-5xl font-editorial text-white leading-tight">
-              L'Alchimie entre Paris et la Palmeraie
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-editorial text-white leading-tight">
+              L’Or Sculpté <br />
+              <span className="italic text-[#D4AF37]">entre Rive &amp; Horizon</span>
             </h2>
-            <p className="text-sm md:text-base text-zinc-300 leading-relaxed font-sans font-light">
-              Née d'un dialogue artistique entre la haute tradition de la parfumerie parisienne et la magnificence de l'artisanat marocain, la Maison Lumière façonne des objets de désir qui transcendent les époques.
+            <p className="text-zinc-300 leading-relaxed font-light text-sm sm:text-base">
+              Née d’un dialogue artistique entre l’orfèvrerie traditionnelle marocaine et les motifs identitaires d’Afrique de l’Ouest, la Maison Lumière façonne des bijoux de peau qui transcendent les modes.
             </p>
-            <p className="text-sm md:text-base text-zinc-400 leading-relaxed font-sans font-light">
-              De l'extraction des fleurs de bigaradier au pied des cimes enneigées de l'Atlas au tannage végétal des cuirs les plus soyeux, chaque création exige des semaines d'attention minutieuse par nos maîtres artisans.
+            <p className="text-zinc-400 leading-relaxed font-light text-sm">
+              Du laiton poli miroir doré à l’or fin 24 carats jusqu’aux cauris sélectionnés un à un et aux pierres d’Œil de Tigre, chaque création exige plusieurs jours de ciselage manuel.
             </p>
 
-            <div className="pt-4 grid grid-cols-2 gap-6 border-t border-white/10 font-mono">
+            <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-4 border-t border-white/10">
               <div>
-                <span className="text-2xl text-white block font-editorial">32%</span>
-                <span className="text-[11px] text-zinc-400 uppercase tracking-wider">
-                  Concentration Absolue
-                </span>
+                <div className="text-xl sm:text-2xl font-editorial text-[#D4AF37]">24K</div>
+                <div className="text-[11px] sm:text-xs text-zinc-400 mt-1">Dorure or fin haute tenue</div>
               </div>
               <div>
-                <span className="text-2xl text-white block font-editorial">100%</span>
-                <span className="text-[11px] text-zinc-400 uppercase tracking-wider">
-                  Artisanat d’Origine
-                </span>
+                <div className="text-xl sm:text-2xl font-editorial text-[#D4AF37]">24</div>
+                <div className="text-[11px] sm:text-xs text-zinc-400 mt-1">Créations joaillières</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-editorial text-[#D4AF37]">48h</div>
+                <div className="text-[11px] sm:text-xs text-zinc-400 mt-1">Coursier sécurisé Maroc</div>
               </div>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-2">
               <button
-                onClick={() => navigateTo('a_propos')}
-                className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#D4AF37] hover:text-white transition-colors cursor-pointer font-semibold"
+                onClick={() => navigateTo('apropos')}
+                className="inline-flex items-center gap-3 text-sm text-white hover:text-[#D4AF37] uppercase tracking-wider font-medium transition-colors cursor-pointer"
               >
-                <span>Découvrir l'Histoire de la Maison</span>
+                Découvrir notre savoir-faire
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* 6. Private Concierge & VIP Appointment Teaser */}
-      <section className="bg-gradient-to-r from-[#14141C] via-[#1A1A24] to-[#14141C] border-t border-white/10 py-16 px-6">
-        <div className="max-w-4xl mx-auto text-center space-y-5">
-          <span className="text-[11px] uppercase tracking-[0.3em] text-[#D4AF37] font-mono block">
-            Service Privilège
-          </span>
-          <h2 className="text-3xl md:text-4xl font-editorial text-white">
-            Une Expérience d’Acquisition Sur-Mesure
+      {/* 6. INVITATION CONCIERGERIE PRIVÉE */}
+      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-12 bg-gradient-to-b from-[#101015] to-[#0D0D11] border-t border-white/10 text-center">
+        <div className="max-w-2xl mx-auto">
+          <Sparkles className="w-6 h-6 text-[#D4AF37] mx-auto mb-4" />
+          <h2 className="text-3xl sm:text-4xl font-editorial text-white mb-4">
+            Conciergerie Joaillière Privée
           </h2>
-          <p className="text-sm text-zinc-400 max-w-xl mx-auto leading-relaxed">
-            Pour toute demande de pièce sur-mesure, de flacon monogrammé à l'or fin ou pour organiser une présentation privée dans nos salons de Casablanca ou Marrakech.
+          <p className="text-zinc-400 text-sm mb-8 font-light">
+            Pour un essayage privé à Casablanca ou Marrakech, une commande sur-mesure ou un coffret cadeau avec message calligraphié, notre équipe dédiée vous accompagne sur WhatsApp.
           </p>
-          <div className="pt-2 flex flex-wrap justify-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
             <button
               onClick={() => navigateTo('contact')}
-              className="px-7 py-3 bg-[#D4AF37] hover:bg-[#AA820A] text-black text-xs font-semibold uppercase tracking-widest transition-colors cursor-pointer"
+              className="px-6 py-3.5 bg-[#D4AF37] text-black font-medium text-xs tracking-widest uppercase hover:bg-[#AA820A] transition-colors cursor-pointer"
             >
-              Solliciter la Conciergerie
+              Prendre Rendez-vous
             </button>
-            <a
-              href="https://wa.me/212600000000?text=Bonjour,%20je%20souhaite%20des%20renseignements%20sur%20les%20créations%20Maison%20Lumière"
-              target="_blank"
-              rel="noreferrer"
-              className="px-7 py-3 bg-white/5 hover:bg-white/10 text-white border border-white/15 text-xs font-medium uppercase tracking-widest transition-colors"
+            <button
+              onClick={() => navigateTo('suivi')}
+              className="px-6 py-3.5 border border-white/20 text-white hover:border-[#D4AF37] font-medium text-xs tracking-widest uppercase transition-colors cursor-pointer"
             >
-              Échanger sur WhatsApp
-            </a>
+              Suivre une Commande
+            </button>
           </div>
         </div>
       </section>
-
     </div>
   );
 };
