@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, CartItem, Order, ProductVariant, DiscountCode, ActivityLog } from '../types';
+import { Product, CartItem, Order, ProductVariant, DiscountCode, ActivityLog, AdminAccount } from '../types';
 import { INITIAL_PRODUCTS, DISCOUNT_CODES } from '../data/products';
 import { MOROCCAN_CITIES, FREE_SHIPPING_THRESHOLD_MAD } from '../data/moroccanCities';
 
@@ -24,6 +24,8 @@ interface StoreContextType {
   selectedCityId: string;
   isCartOpen: boolean;
   toasts: Toast[];
+  adminAccount: AdminAccount;
+  isAdminAuthenticated: boolean;
 
   // Actions
   navigateTo: (page: string, productId?: string, collectionCat?: string) => void;
@@ -58,6 +60,23 @@ interface StoreContextType {
   resetToDefaultData: () => void;
   showToast: (message: string, type?: 'success' | 'info' | 'error') => void;
   removeToast: (id: string) => void;
+  loginAdmin: (email: string, password: string) => { success: boolean; message: string };
+  logoutAdmin: () => void;
+  createAdminAccount: (payload: {
+    fullName: string;
+    email: string;
+    role: string;
+    password: string;
+  }) => { success: boolean; message: string };
+  updateAdminProfile: (payload: {
+    fullName: string;
+    email: string;
+    role: string;
+  }) => { success: boolean; message: string };
+  changeAdminPassword: (
+    currentPassword: string,
+    newPassword: string
+  ) => { success: boolean; message: string };
 
   // Computations
   cartSubtotalMAD: number;
@@ -66,6 +85,15 @@ interface StoreContextType {
   cartTotalMAD: number;
   cartCount: number;
 }
+
+const DEFAULT_ADMIN_ACCOUNT: AdminAccount = {
+  id: 'adm-direction-01',
+  fullName: 'Salma El Mansouri',
+  email: 'admin@lumiere.ma',
+  role: 'Directrice Maison & Orfèvrerie',
+  password: 'Lumiere2026!',
+  createdAt: '2026-01-15T09:00:00.000Z',
+};
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
@@ -414,6 +442,28 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   });
 
+  const [adminAccount, setAdminAccount] = useState<AdminAccount>(() => {
+    try {
+      const saved = localStorage.getItem('lumiere_admin_account_v1');
+      if (!saved) return DEFAULT_ADMIN_ACCOUNT;
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed.email === 'string' && typeof parsed.password === 'string' && typeof parsed.fullName === 'string') {
+        return parsed;
+      }
+      return DEFAULT_ADMIN_ACCOUNT;
+    } catch {
+      return DEFAULT_ADMIN_ACCOUNT;
+    }
+  });
+
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('lumiere_admin_session_v1') === 'active';
+    } catch {
+      return false;
+    }
+  });
+
   const [activePage, setActivePage] = useState<string>('accueil');
   const [selectedProductId, setSelectedProductId] = useState<string | null>('lum-bij-01');
   const [activeCollectionCategory, setActiveCollectionCategory] = useState<string | null>(null);
@@ -450,6 +500,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     try { localStorage.setItem('lumiere_shipping_threshold_v1', String(freeShippingThresholdMAD)); } catch { /* ignore quota errors */ }
   }, [freeShippingThresholdMAD]);
+
+  useEffect(() => {
+    try { localStorage.setItem('lumiere_admin_account_v1', JSON.stringify(adminAccount)); } catch { /* ignore quota errors */ }
+  }, [adminAccount]);
+
+  useEffect(() => {
+    try {
+      if (isAdminAuthenticated) {
+        localStorage.setItem('lumiere_admin_session_v1', 'active');
+      } else {
+        localStorage.removeItem('lumiere_admin_session_v1');
+      }
+    } catch { /* ignore storage errors */ }
+  }, [isAdminAuthenticated]);
 
   const appendLog = (actor: string, action: string, target: string, category: ActivityLog['category']) => {
     const now = new Date();
@@ -844,6 +908,98 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast('Données de démonstration réinitialisées');
   };
 
+  const loginAdmin = (email: string, password: string) => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized || !password) {
+      return { success: false, message: 'Veuillez saisir votre e-mail et votre mot de passe.' };
+    }
+    if (normalized !== adminAccount.email.trim().toLowerCase() || password !== adminAccount.password) {
+      return { success: false, message: 'Identifiants administrateur incorrects.' };
+    }
+    const nowIso = new Date().toISOString();
+    setAdminAccount(prev => ({ ...prev, lastLoginAt: nowIso }));
+    setIsAdminAuthenticated(true);
+    appendLog(adminAccount.fullName, 'Connexion à la Console Direction', adminAccount.email, 'systeme');
+    showToast(`Bienvenue, ${adminAccount.fullName}`);
+    return { success: true, message: 'Connexion réussie.' };
+  };
+
+  const logoutAdmin = () => {
+    appendLog(adminAccount.fullName, 'Déconnexion administrateur', adminAccount.email, 'systeme');
+    setIsAdminAuthenticated(false);
+    showToast('Session administrateur verrouillée', 'info');
+  };
+
+  const createAdminAccount = (payload: {
+    fullName: string;
+    email: string;
+    role: string;
+    password: string;
+  }) => {
+    const cleanName = payload.fullName.trim();
+    const cleanEmail = payload.email.trim().toLowerCase();
+    const cleanRole = payload.role.trim() || 'Administrateur Maison';
+    if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
+      return { success: false, message: 'Veuillez renseigner un nom et une adresse e-mail valide.' };
+    }
+    if (payload.password.length < 6) {
+      return { success: false, message: 'Le mot de passe doit contenir au moins 6 caractères.' };
+    }
+    const nowIso = new Date().toISOString();
+    const nextAdmin: AdminAccount = {
+      id: `adm-${Date.now()}`,
+      fullName: cleanName,
+      email: cleanEmail,
+      role: cleanRole,
+      password: payload.password,
+      createdAt: nowIso,
+      lastLoginAt: nowIso,
+    };
+    setAdminAccount(nextAdmin);
+    setIsAdminAuthenticated(true);
+    appendLog(cleanName, 'Nouveau compte administrateur créé', cleanEmail, 'systeme');
+    showToast(`Compte administrateur créé pour ${cleanName}`);
+    return { success: true, message: 'Compte créé et connecté.' };
+  };
+
+  const updateAdminProfile = (payload: {
+    fullName: string;
+    email: string;
+    role: string;
+  }) => {
+    const cleanName = payload.fullName.trim();
+    const cleanEmail = payload.email.trim().toLowerCase();
+    const cleanRole = payload.role.trim() || 'Administrateur Maison';
+    if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
+      return { success: false, message: 'Nom complet et e-mail valide requis.' };
+    }
+    setAdminAccount(prev => ({
+      ...prev,
+      fullName: cleanName,
+      email: cleanEmail,
+      role: cleanRole,
+    }));
+    appendLog(cleanName, 'Profil administrateur mis à jour', cleanEmail, 'systeme');
+    showToast('Profil administrateur enregistré');
+    return { success: true, message: 'Profil mis à jour.' };
+  };
+
+  const changeAdminPassword = (currentPassword: string, newPassword: string) => {
+    if (currentPassword !== adminAccount.password) {
+      return { success: false, message: 'Le mot de passe actuel est incorrect.' };
+    }
+    if (newPassword.length < 6) {
+      return { success: false, message: 'Le nouveau mot de passe doit comporter au moins 6 caractères.' };
+    }
+    setAdminAccount(prev => ({
+      ...prev,
+      password: newPassword,
+    }));
+    appendLog(adminAccount.fullName, 'Mot de passe administrateur modifié', adminAccount.email, 'systeme');
+    showToast('Mot de passe administrateur mis à jour');
+    return { success: true, message: 'Mot de passe modifié avec succès.' };
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -861,6 +1017,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         selectedCityId,
         isCartOpen,
         toasts,
+        adminAccount,
+        isAdminAuthenticated,
         navigateTo,
         addToCart,
         removeFromCart,
@@ -886,6 +1044,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         resetToDefaultData,
         showToast,
         removeToast,
+        loginAdmin,
+        logoutAdmin,
+        createAdminAccount,
+        updateAdminProfile,
+        changeAdminPassword,
         cartSubtotalMAD,
         cartShippingFeeMAD,
         cartDiscountMAD,

@@ -11,8 +11,10 @@ import {
   Settings,
   ArrowLeft,
   X,
-  Database
+  Database,
+  LogOut
 } from 'lucide-react';
+import { AdminAccount } from '../../types';
 
 export type AdminSection =
   | 'overview'
@@ -29,6 +31,8 @@ interface AdminSidebarProps {
   activeSection: AdminSection;
   onSelectSection: (section: AdminSection) => void;
   onBackToStore: () => void;
+  onLogout: () => void;
+  adminAccount: AdminAccount;
   ordersCount: number;
   pendingOrdersCount: number;
   lowStockCount: number;
@@ -40,6 +44,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   activeSection,
   onSelectSection,
   onBackToStore,
+  onLogout,
+  adminAccount,
   ordersCount,
   pendingOrdersCount,
   lowStockCount,
@@ -200,23 +206,46 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         ))}
       </nav>
 
-      {/* Demo Persistence Note & Store Return */}
-      <div className="p-4 border-t border-white/10 space-y-3 bg-[#08080B]">
-        <div className="flex items-start gap-2.5 px-2.5 py-2 bg-white/[0.03] border border-white/10 text-[11px] text-zinc-400">
-          <Database className="w-3.5 h-3.5 text-[#D4AF37] shrink-0 mt-0.5" />
-          <div className="leading-snug">
-            <span className="text-zinc-200 font-medium block">Mode Démonstration</span>
-            <span>Données persistées localement dans votre navigateur.</span>
+      {/* Admin Account Profile, Demo Persistence & Store Return */}
+      <div className="p-4 border-t border-white/10 space-y-2.5 bg-[#08080B]">
+        <div className="flex items-center gap-2.5 px-2.5 py-2 bg-[#12121A] border border-[#D4AF37]/25">
+          <div className="w-8 h-8 bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37] font-editorial text-sm font-semibold flex items-center justify-center shrink-0">
+            {adminAccount.fullName
+              .split(' ')
+              .map((part) => part[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-medium text-white truncate">{adminAccount.fullName}</div>
+            <div className="text-[10px] font-mono text-zinc-400 truncate">{adminAccount.email}</div>
           </div>
         </div>
 
-        <button
-          onClick={onBackToStore}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-[#D4AF37] hover:text-black text-zinc-200 border border-white/15 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Retour à la Boutique</span>
-        </button>
+        <div className="flex items-start gap-2 px-2.5 py-1.5 bg-white/[0.02] border border-white/10 text-[10px] text-zinc-400">
+          <Database className="w-3.5 h-3.5 text-[#D4AF37] shrink-0 mt-0.5" />
+          <span className="leading-snug">Mode Démonstration · Sauvegarde locale active</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={onBackToStore}
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 bg-white/5 hover:bg-[#D4AF37] hover:text-black text-zinc-200 border border-white/15 text-[11px] font-mono uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+            <span>Boutique</span>
+          </button>
+
+          <button
+            onClick={onLogout}
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 bg-red-950/30 hover:bg-red-900/50 text-red-200 border border-red-500/30 text-[11px] font-mono uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap"
+            title="Déconnexion administrateur"
+          >
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            <span>Quitter</span>
+          </button>
+        </div>
       </div>
     </div>
   );

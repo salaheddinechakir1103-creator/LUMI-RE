@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
 import { Product, Order, OrderStatus, DiscountCode } from '../types';
 import { MOROCCAN_CITIES } from '../data/moroccanCities';
 import { AdminSidebar, AdminSection } from '../components/admin/AdminSidebar';
+import { AdminLoginScreen } from '../components/admin/AdminLoginScreen';
 import { RevenueTimelineChart, CategoryBreakdownChart } from '../components/admin/AdminCharts';
 import { ProductEditorModal, OrderInspectorModal } from '../components/admin/AdminModals';
 import {
@@ -24,7 +25,10 @@ import {
   ShieldAlert,
   Pause,
   Play,
-  SlidersHorizontal
+  SlidersHorizontal,
+  User,
+  Lock,
+  LogOut
 } from 'lucide-react';
 
 const SECTION_LABELS: Record<AdminSection, string> = {
@@ -68,6 +72,11 @@ export const AdminPage: React.FC = () => {
     resetToDefaultData,
     navigateTo,
     showToast,
+    adminAccount,
+    isAdminAuthenticated,
+    logoutAdmin,
+    updateAdminProfile,
+    changeAdminPassword,
   } = useStore();
 
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
@@ -109,6 +118,21 @@ export const AdminPage: React.FC = () => {
   // Settings form
   const [shippingInput, setShippingInput] = useState<number>(freeShippingThresholdMAD);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // Admin Account profile & password settings
+  const [adminNameInput, setAdminNameInput] = useState(adminAccount.fullName);
+  const [adminEmailInput, setAdminEmailInput] = useState(adminAccount.email);
+  const [adminRoleInput, setAdminRoleInput] = useState(adminAccount.role);
+  const [currentPasswordInput, setCurrentPasswordInput] = useState('');
+  const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [confirmNewPasswordInput, setConfirmNewPasswordInput] = useState('');
+  const [passwordFormError, setPasswordFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAdminNameInput(adminAccount.fullName);
+    setAdminEmailInput(adminAccount.email);
+    setAdminRoleInput(adminAccount.role);
+  }, [adminAccount]);
 
   // ============================================
   // COMPUTED METRICS & AGGREGATIONS
@@ -362,6 +386,10 @@ export const AdminPage: React.FC = () => {
     setNewCodeDesc('');
   };
 
+  if (!isAdminAuthenticated) {
+    return <AdminLoginScreen />;
+  }
+
   return (
     <div className="min-h-screen flex bg-[#0D0D11] text-zinc-100">
       {/* Left Workspace Sidebar */}
@@ -369,6 +397,8 @@ export const AdminPage: React.FC = () => {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
         onBackToStore={() => navigateTo('accueil')}
+        onLogout={logoutAdmin}
+        adminAccount={adminAccount}
         ordersCount={orders.length}
         pendingOrdersCount={pendingOrdersCount}
         lowStockCount={lowStockProducts.length}
@@ -1490,12 +1520,160 @@ export const AdminPage: React.FC = () => {
           {/* ========================================================== */}
           {activeSection === 'settings' && (
             <div className="space-y-6 max-w-3xl">
-              <div>
-                <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#D4AF37] block mb-1">
-                  Configuration Boutique
-                </span>
-                <h1 className="text-3xl font-editorial text-white">Paramètres Maison</h1>
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#D4AF37] block mb-1">
+                    Configuration Boutique &amp; Accès
+                  </span>
+                  <h1 className="text-3xl font-editorial text-white">Paramètres Maison</h1>
+                </div>
+
+                <button
+                  onClick={logoutAdmin}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-950/30 hover:bg-red-900/50 border border-red-500/30 text-red-200 text-xs font-mono uppercase tracking-wider cursor-pointer self-start"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Verrouiller la Session</span>
+                </button>
               </div>
+
+              {/* Admin Account Profile */}
+              <div className="bg-[#121218] border border-white/10 p-6 space-y-4 font-mono text-xs">
+                <div className="flex items-center gap-2 text-white font-sans text-base font-medium">
+                  <User className="w-4 h-4 text-[#D4AF37]" />
+                  <span>Compte Administrateur</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Nom Complet
+                    </label>
+                    <input
+                      type="text"
+                      value={adminNameInput}
+                      onChange={(e) => setAdminNameInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white font-sans focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Adresse E-mail
+                    </label>
+                    <input
+                      type="email"
+                      value={adminEmailInput}
+                      onChange={(e) => setAdminEmailInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Fonction / Titre
+                    </label>
+                    <input
+                      type="text"
+                      value={adminRoleInput}
+                      onChange={(e) => setAdminRoleInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white font-sans focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    onClick={() =>
+                      updateAdminProfile({
+                        fullName: adminNameInput,
+                        email: adminEmailInput,
+                        role: adminRoleInput,
+                      })
+                    }
+                    className="px-4 py-2 bg-[#D4AF37] hover:bg-[#AA820A] text-black font-semibold uppercase cursor-pointer"
+                  >
+                    Mettre à jour le Profil
+                  </button>
+                </div>
+              </div>
+
+              {/* Admin Password Change */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setPasswordFormError(null);
+                  if (newPasswordInput !== confirmNewPasswordInput) {
+                    setPasswordFormError('Les nouveaux mots de passe ne correspondent pas.');
+                    return;
+                  }
+                  const res = changeAdminPassword(currentPasswordInput, newPasswordInput);
+                  if (!res.success) {
+                    setPasswordFormError(res.message);
+                    return;
+                  }
+                  setCurrentPasswordInput('');
+                  setNewPasswordInput('');
+                  setConfirmNewPasswordInput('');
+                }}
+                className="bg-[#121218] border border-white/10 p-6 space-y-4 font-mono text-xs"
+              >
+                <div className="flex items-center gap-2 text-white font-sans text-base font-medium">
+                  <Lock className="w-4 h-4 text-[#D4AF37]" />
+                  <span>Sécurité &amp; Mot de Passe</span>
+                </div>
+
+                {passwordFormError && (
+                  <div className="p-3 bg-red-950/40 border border-red-500/40 text-red-200 font-sans">
+                    {passwordFormError}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Mot de passe actuel
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={currentPasswordInput}
+                      onChange={(e) => setCurrentPasswordInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Nouveau mot de passe
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={newPasswordInput}
+                      onChange={(e) => setNewPasswordInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Confirmer
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={confirmNewPasswordInput}
+                      onChange={(e) => setConfirmNewPasswordInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-white/10 hover:bg-[#D4AF37] hover:text-black text-white font-semibold uppercase transition-colors cursor-pointer"
+                  >
+                    Modifier le Mot de Passe
+                  </button>
+                </div>
+              </form>
 
               {/* Free Shipping Threshold */}
               <div className="bg-[#121218] border border-white/10 p-6 space-y-4 font-mono text-xs">

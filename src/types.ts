@@ -117,3 +117,12 @@ export interface ActivityLog {
   category: 'commande' | 'catalogue' | 'promotion' | 'systeme';
 }
 
+export interface AdminAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+  password: string;
+  createdAt: string;
+  lastLoginAt?: string;
+}
