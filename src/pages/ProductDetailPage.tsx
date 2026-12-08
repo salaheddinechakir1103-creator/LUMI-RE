@@ -32,23 +32,37 @@ export const ProductDetailPage: React.FC = () => {
 
   const product = products.find(p => p.id === selectedProductId) || products[0];
 
+  const defaultVariant: ProductVariant = product.variants[0] || {
+    id: 'default',
+    name: 'Or 24K Standard',
+    type: 'finish',
+    value: 'Or 24K',
+  };
+
   const [activeMedia, setActiveMedia] = useState<'photo' | '3d'>('photo');
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
-  const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(product.variants[0]);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(defaultVariant);
   const [quantity, setQuantity] = useState<number>(1);
   const [openAccordion, setOpenAccordion] = useState<string | null>('notes');
   const [isAddedAnimating, setIsAddedAnimating] = useState<boolean>(false);
 
   // Sync variant & gallery state when navigating between jewelry pieces
   useEffect(() => {
-    setSelectedVariant(product.variants[0]);
+    setSelectedVariant(
+      product.variants[0] || {
+        id: 'default',
+        name: 'Or 24K Standard',
+        type: 'finish',
+        value: 'Or 24K',
+      }
+    );
     setSelectedImageIndex(0);
     setQuantity(1);
   }, [product]);
 
   const isWished = isInWishlist(product.id);
 
-  const unitPriceMAD = product.priceMAD + (selectedVariant.priceModifierMAD || 0);
+  const unitPriceMAD = product.priceMAD + (selectedVariant?.priceModifierMAD || 0);
   const totalPriceMAD = unitPriceMAD * quantity;
 
   const handleAddToCart = () => {

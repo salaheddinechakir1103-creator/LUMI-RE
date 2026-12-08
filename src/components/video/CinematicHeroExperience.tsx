@@ -183,6 +183,7 @@ export const CinematicHeroExperience: React.FC = () => {
             {!videoHasError ? (
               <video
                 ref={videoRef}
+                src="/videos/hero.mp4"
                 autoPlay
                 loop
                 muted={isMuted}
@@ -190,9 +191,7 @@ export const CinematicHeroExperience: React.FC = () => {
                 poster={JEWELRY_IMAGES.torqueSovereign}
                 onError={() => setVideoHasError(true)}
                 className="w-full h-full object-cover opacity-85"
-              >
-                <source src="/videos/hero.mp4" type="video/mp4" />
-              </video>
+              />
             ) : (
               <div className="absolute inset-0">
                 {cinematicScenes.map((scene, idx) => (

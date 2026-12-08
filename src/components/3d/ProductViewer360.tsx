@@ -11,6 +11,7 @@ interface ProductViewer360Props {
 export const ProductViewer360: React.FC<ProductViewer360Props> = ({ productId }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
+  const [webglSupported, setWebglSupported] = useState<boolean>(true);
   const isDragging = useRef(false);
   const previousMouse = useRef({ x: 0, y: 0 });
   const targetRotation = useRef({ x: 0.12, y: 0 });
@@ -38,7 +39,13 @@ export const ProductViewer360: React.FC<ProductViewer360Props> = ({ productId })
     const width = container.clientWidth || 500;
     const height = container.clientHeight || 500;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareGl, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareGl, alpha: true });
+    } catch {
+      setWebglSupported(false);
+      return;
+    }
     renderer.setSize(width, height);
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -303,7 +310,13 @@ export const ProductViewer360: React.FC<ProductViewer360Props> = ({ productId })
         <span className="text-xs text-zinc-400">Inspection sculpturale en or 24k & Œil de Tigre</span>
       </div>
 
-      <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
+      {webglSupported ? (
+        <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing touch-none" />
+      ) : (
+        <div className="flex-1 flex items-center justify-center p-6 text-center text-xs font-mono text-zinc-400">
+          La visionneuse 3D nécessite un navigateur compatible WebGL. Utilisez le mode Studio Photo pour explorer les clichés HD.
+        </div>
+      )}
 
       <div className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 p-1 bg-black/75 border border-white/10">
         <button

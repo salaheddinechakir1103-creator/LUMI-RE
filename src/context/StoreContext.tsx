@@ -288,7 +288,7 @@ const DEMO_ORDERS: Order[] = [
       {
         id: 'lum-bij-06-v-ear-paire',
         product: INITIAL_PRODUCTS[5],
-        selectedVariant: INITIAL_PRODUCTS[5].variants[2],
+        selectedVariant: INITIAL_PRODUCTS[5]?.variants[2] || INITIAL_PRODUCTS[5]?.variants[0],
         quantity: 1
       },
       {
@@ -351,64 +351,64 @@ const INITIAL_LOGS: ActivityLog[] = [
 ];
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const safeParseArray = <T,>(key: string, fallback: T[], validator?: (item: T) => boolean): T[] => {
+    try {
+      const saved = localStorage.getItem(key);
+      if (!saved) return fallback;
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return fallback;
+      if (validator) {
+        const filtered = parsed.filter(validator);
+        return filtered.length > 0 || parsed.length === 0 ? filtered : fallback;
+      }
+      return parsed;
+    } catch {
+      return fallback;
+    }
+  };
+
   const [products, setProducts] = useState<Product[]>(() => {
-    try {
-      const saved = localStorage.getItem('lumiere_jewelry_products_v1');
-      return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
-    } catch {
-      return INITIAL_PRODUCTS;
-    }
+    const loaded = safeParseArray<Product>(
+      'lumiere_jewelry_products_v1',
+      INITIAL_PRODUCTS,
+      (p) => Boolean(p && p.id && p.name && typeof p.priceMAD === 'number' && Array.isArray(p.variants) && p.variants.length > 0 && Array.isArray(p.galleryImages))
+    );
+    return loaded.length > 0 ? loaded : INITIAL_PRODUCTS;
   });
 
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('lumiere_jewelry_cart_v1');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    safeParseArray<CartItem>(
+      'lumiere_jewelry_cart_v1',
+      [],
+      (c) => Boolean(c && c.id && c.product && c.selectedVariant && typeof c.quantity === 'number')
+    )
+  );
 
-  const [wishlist, setWishlist] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem('lumiere_jewelry_wishlist_v1');
-      return saved ? JSON.parse(saved) : ['lum-bij-01', 'lum-bij-02'];
-    } catch {
-      return ['lum-bij-01', 'lum-bij-02'];
-    }
-  });
+  const [wishlist, setWishlist] = useState<string[]>(() =>
+    safeParseArray<string>('lumiere_jewelry_wishlist_v1', ['lum-bij-01', 'lum-bij-02'], (w) => typeof w === 'string')
+  );
 
-  const [orders, setOrders] = useState<Order[]>(() => {
-    try {
-      const saved = localStorage.getItem('lumiere_jewelry_orders_v1');
-      return saved ? JSON.parse(saved) : DEMO_ORDERS;
-    } catch {
-      return DEMO_ORDERS;
-    }
-  });
+  const [orders, setOrders] = useState<Order[]>(() =>
+    safeParseArray<Order>(
+      'lumiere_jewelry_orders_v1',
+      DEMO_ORDERS,
+      (o) => Boolean(o && o.id && o.trackingNumber && o.customer && Array.isArray(o.items) && o.items.every(it => it && it.product && it.selectedVariant))
+    )
+  );
 
-  const [discountCodes, setDiscountCodes] = useState<DiscountCode[]>(() => {
-    try {
-      const saved = localStorage.getItem('lumiere_jewelry_discounts_v1');
-      return saved ? JSON.parse(saved) : INITIAL_DISCOUNT_CODES;
-    } catch {
-      return INITIAL_DISCOUNT_CODES;
-    }
-  });
+  const [discountCodes, setDiscountCodes] = useState<DiscountCode[]>(() =>
+    safeParseArray<DiscountCode>('lumiere_jewelry_discounts_v1', INITIAL_DISCOUNT_CODES, (d) => Boolean(d && d.code))
+  );
 
-  const [activityLogs, setActivityLogs] = useState<ActivityLog[]>(() => {
-    try {
-      const saved = localStorage.getItem('lumiere_jewelry_logs_v1');
-      return saved ? JSON.parse(saved) : INITIAL_LOGS;
-    } catch {
-      return INITIAL_LOGS;
-    }
-  });
+  const [activityLogs, setActivityLogs] = useState<ActivityLog[]>(() =>
+    safeParseArray<ActivityLog>('lumiere_jewelry_logs_v1', INITIAL_LOGS, (l) => Boolean(l && l.id))
+  );
 
   const [freeShippingThresholdMAD, setFreeShippingThresholdMADState] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('lumiere_shipping_threshold_v1');
-      return saved ? Number(saved) : FREE_SHIPPING_THRESHOLD_MAD;
+      const num = saved ? Number(saved) : FREE_SHIPPING_THRESHOLD_MAD;
+      return Number.isFinite(num) && num >= 0 ? num : FREE_SHIPPING_THRESHOLD_MAD;
     } catch {
       return FREE_SHIPPING_THRESHOLD_MAD;
     }
@@ -422,33 +422,33 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  // Sync to localStorage
+  // Sync to localStorage safely (never throw QuotaExceededError to crash React)
   useEffect(() => {
-    localStorage.setItem('lumiere_jewelry_products_v1', JSON.stringify(products));
+    try { localStorage.setItem('lumiere_jewelry_products_v1', JSON.stringify(products)); } catch { /* ignore quota errors */ }
   }, [products]);
 
   useEffect(() => {
-    localStorage.setItem('lumiere_jewelry_cart_v1', JSON.stringify(cart));
+    try { localStorage.setItem('lumiere_jewelry_cart_v1', JSON.stringify(cart)); } catch { /* ignore quota errors */ }
   }, [cart]);
 
   useEffect(() => {
-    localStorage.setItem('lumiere_jewelry_wishlist_v1', JSON.stringify(wishlist));
+    try { localStorage.setItem('lumiere_jewelry_wishlist_v1', JSON.stringify(wishlist)); } catch { /* ignore quota errors */ }
   }, [wishlist]);
 
   useEffect(() => {
-    localStorage.setItem('lumiere_jewelry_orders_v1', JSON.stringify(orders));
+    try { localStorage.setItem('lumiere_jewelry_orders_v1', JSON.stringify(orders)); } catch { /* ignore quota errors */ }
   }, [orders]);
 
   useEffect(() => {
-    localStorage.setItem('lumiere_jewelry_discounts_v1', JSON.stringify(discountCodes));
+    try { localStorage.setItem('lumiere_jewelry_discounts_v1', JSON.stringify(discountCodes)); } catch { /* ignore quota errors */ }
   }, [discountCodes]);
 
   useEffect(() => {
-    localStorage.setItem('lumiere_jewelry_logs_v1', JSON.stringify(activityLogs));
+    try { localStorage.setItem('lumiere_jewelry_logs_v1', JSON.stringify(activityLogs)); } catch { /* ignore quota errors */ }
   }, [activityLogs]);
 
   useEffect(() => {
-    localStorage.setItem('lumiere_shipping_threshold_v1', String(freeShippingThresholdMAD));
+    try { localStorage.setItem('lumiere_shipping_threshold_v1', String(freeShippingThresholdMAD)); } catch { /* ignore quota errors */ }
   }, [freeShippingThresholdMAD]);
 
   const appendLog = (actor: string, action: string, target: string, category: ActivityLog['category']) => {

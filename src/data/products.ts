@@ -224,6 +224,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     variants: [
       { id: 'v-rayons-gauche', name: 'Oreille Gauche', type: 'size', value: 'Gauche' },
       { id: 'v-rayons-droit', name: 'Oreille Droite', type: 'size', value: 'Droite' },
+      { id: 'v-ear-paire', name: 'Paire Complète (Gauche + Droite)', type: 'size', value: 'Paire', priceModifierMAD: 550 },
     ],
     inStock: true,
     stockCount: 27,
