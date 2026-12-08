@@ -93,7 +93,7 @@ export interface Order {
   discountMAD: number;
   discountCode?: string;
   totalMAD: number;
-  paymentMethod: 'cash_on_delivery' | 'demo_card';
+  paymentMethod: 'cash_on_delivery' | 'card';
   status: OrderStatus;
   timeline: OrderTimelineEvent[];
 }

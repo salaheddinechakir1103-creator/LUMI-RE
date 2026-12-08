@@ -56,6 +56,9 @@ interface StoreContextType {
     notes?: string;
   }) => Order;
   updateOrderStatus: (orderId: string, status: Order['status']) => void;
+  deleteOrder: (orderId: string) => void;
+  clearAllOrders: () => void;
+  clearActivityLogs: () => void;
   updateProductStock: (productId: string, newStock: number) => void;
   updateProductPrice: (productId: string, newPriceMAD: number) => void;
   updateProduct: (product: Product) => void;
@@ -163,286 +166,11 @@ const buildHashForRoute = (page: string, productId?: string | null, category?: s
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
-const INITIAL_DISCOUNT_CODES: DiscountCode[] = DISCOUNT_CODES.map((c, idx) => ({
+const INITIAL_DISCOUNT_CODES: DiscountCode[] = DISCOUNT_CODES.map((c) => ({
   ...c,
   active: true,
-  usageCount: idx === 0 ? 24 : idx === 1 ? 14 : 9,
+  usageCount: 0,
 }));
-
-const DEMO_ORDERS: Order[] = [
-  {
-    id: 'ord-01',
-    trackingNumber: 'LUM-84912',
-    createdAt: new Date(Date.now() - 4 * 3600 * 1000).toISOString(),
-    customer: {
-      fullName: 'Kenza Benjelloun',
-      phone: '+212 6 61 24 88 90',
-      email: 'kenza.b@luxuryliving.ma',
-      city: 'Casablanca',
-      address: 'Résidence Les Palmiers, Bd d’Anfa, Gauthier',
-      notes: 'Déposer à la conciergerie privée'
-    },
-    items: [
-      {
-        id: 'lum-bij-01-v-or24k',
-        product: INITIAL_PRODUCTS[0],
-        selectedVariant: INITIAL_PRODUCTS[0].variants[0],
-        quantity: 1
-      },
-      {
-        id: 'lum-bij-03-v-oeil-tigre',
-        product: INITIAL_PRODUCTS[2],
-        selectedVariant: INITIAL_PRODUCTS[2].variants[0],
-        quantity: 1
-      }
-    ],
-    subtotalMAD: 2830,
-    shippingFeeMAD: 0,
-    discountMAD: 283,
-    discountCode: 'LUMIERE10',
-    totalMAD: 2547,
-    paymentMethod: 'cash_on_delivery',
-    status: 'en_livraison',
-    timeline: [
-      { status: 'validee', title: 'Commande confirmée', description: 'Commande acceptée par la conciergerie Lumière', timestamp: 'Hier, 10:15', completed: true },
-      { status: 'atelier', title: 'Préparation en atelier', description: 'Polissage miroir et écrin velours cacheté à la cire', timestamp: 'Hier, 15:30', completed: true },
-      { status: 'expediee', title: 'Remise au coursier VIP', description: 'Coffret scellé et pris en charge', timestamp: 'Ce matin, 08:45', completed: true },
-      { status: 'en_livraison', title: 'En cours de livraison', description: 'Le coursier est en route vers Bd d’Anfa', timestamp: 'Ce matin, 11:20', completed: true },
-      { status: 'livree', title: 'Livraison finale', description: 'Signature et remise en main propre', timestamp: 'Estimé vers 14:00', completed: false }
-    ]
-  },
-  {
-    id: 'ord-02',
-    trackingNumber: 'LUM-92305',
-    createdAt: new Date(Date.now() - 18 * 3600 * 1000).toISOString(),
-    customer: {
-      fullName: 'Mehdi El Alami',
-      phone: '+212 6 62 10 33 44',
-      email: 'm.elalami@prestige.ma',
-      city: 'Rabat - Salé',
-      address: 'Avenue Mohammed VI, Souissi, Rabat',
-      notes: 'Coffret cadeau avec mot personnalisé'
-    },
-    items: [
-      {
-        id: 'lum-bij-09-v-parure-or',
-        product: INITIAL_PRODUCTS[8],
-        selectedVariant: INITIAL_PRODUCTS[8].variants[0],
-        quantity: 1
-      }
-    ],
-    subtotalMAD: 2590,
-    shippingFeeMAD: 0,
-    discountMAD: 389,
-    discountCode: 'VIP2026',
-    totalMAD: 2201,
-    paymentMethod: 'cash_on_delivery',
-    status: 'atelier',
-    timeline: [
-      { status: 'validee', title: 'Commande confirmée', description: 'Vérification du maître orfèvre', timestamp: 'Hier, 22:30', completed: true },
-      { status: 'atelier', title: 'Préparation en atelier', description: 'Contrôle du sertissage cauri et finitions or 24k', timestamp: 'Ce matin, 09:00', completed: true },
-      { status: 'expediee', title: 'Expédition Express Rabat', description: 'En attente de prise en charge', timestamp: 'Aujourd’hui', completed: false },
-      { status: 'en_livraison', title: 'En cours de livraison', description: 'Livraison sécurisée', timestamp: 'Demain', completed: false },
-      { status: 'livree', title: 'Remise au destinataire', description: 'Paiement à la livraison', timestamp: 'Demain', completed: false }
-    ]
-  },
-  {
-    id: 'ord-03',
-    trackingNumber: 'LUM-77410',
-    createdAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(),
-    customer: {
-      fullName: 'Salma Tazi',
-      phone: '+212 6 60 98 11 22',
-      email: 'salma.tazi@atelier-marrakech.ma',
-      city: 'Marrakech',
-      address: 'Villa Noor, Circuit de la Palmeraie, Marrakech',
-      notes: 'Écrin cadeau doré souhaité'
-    },
-    items: [
-      {
-        id: 'lum-bij-02-v-m-ajust',
-        product: INITIAL_PRODUCTS[1],
-        selectedVariant: INITIAL_PRODUCTS[1].variants[0],
-        quantity: 2
-      },
-      {
-        id: 'lum-bij-04-v-ondes-or',
-        product: INITIAL_PRODUCTS[3],
-        selectedVariant: INITIAL_PRODUCTS[3].variants[0],
-        quantity: 1
-      }
-    ],
-    subtotalMAD: 4050,
-    shippingFeeMAD: 0,
-    discountMAD: 608,
-    discountCode: 'VIP2026',
-    totalMAD: 3442,
-    paymentMethod: 'cash_on_delivery',
-    status: 'expediee',
-    timeline: [
-      { status: 'validee', title: 'Commande confirmée', description: 'Validée par la conciergerie', timestamp: 'Il y a 2 jours', completed: true },
-      { status: 'atelier', title: 'Préparation en atelier', description: 'Pochon velours et coffret scellé', timestamp: 'Hier, 14:00', completed: true },
-      { status: 'expediee', title: 'Expédition Express Marrakech', description: 'Colis en transit sécurisé', timestamp: 'Ce matin, 07:30', completed: true },
-      { status: 'en_livraison', title: 'En cours de livraison', description: 'Arrivée prévue dans la journée', timestamp: 'Aujourd’hui', completed: false },
-      { status: 'livree', title: 'Livraison finale', description: 'Paiement à la livraison', timestamp: 'À venir', completed: false }
-    ]
-  },
-  {
-    id: 'ord-04',
-    trackingNumber: 'LUM-65109',
-    createdAt: new Date(Date.now() - 4 * 24 * 3600 * 1000).toISOString(),
-    customer: {
-      fullName: 'Inès Chraïbi',
-      phone: '+212 6 61 45 77 09',
-      email: 'i.chraibi@finance-casa.ma',
-      city: 'Casablanca',
-      address: 'Villa 14, Rue des Iris, Californie, Casablanca',
-      notes: 'Remise en main propre uniquement'
-    },
-    items: [
-      {
-        id: 'lum-bij-10-v-par-oc-std',
-        product: INITIAL_PRODUCTS[9],
-        selectedVariant: INITIAL_PRODUCTS[9].variants[0],
-        quantity: 2
-      },
-      {
-        id: 'lum-bij-05-v-inf-or',
-        product: INITIAL_PRODUCTS[4],
-        selectedVariant: INITIAL_PRODUCTS[4].variants[0],
-        quantity: 1
-      }
-    ],
-    subtotalMAD: 5750,
-    shippingFeeMAD: 0,
-    discountMAD: 0,
-    totalMAD: 5750,
-    paymentMethod: 'cash_on_delivery',
-    status: 'livree',
-    timeline: [
-      { status: 'validee', title: 'Commande confirmée', description: 'Validation direction joaillerie', timestamp: 'Il y a 4 jours', completed: true },
-      { status: 'atelier', title: 'Préparation en atelier', description: 'Certificat d’authenticité & écrin velours', timestamp: 'Il y a 3 jours', completed: true },
-      { status: 'expediee', title: 'Coursier privé', description: 'Prise en charge sécurisée', timestamp: 'Il y a 3 jours', completed: true },
-      { status: 'en_livraison', title: 'En cours de livraison', description: 'Arrivée Californie', timestamp: 'Il y a 2 jours', completed: true },
-      { status: 'livree', title: 'Livraison finale', description: 'Remise et règlement validés', timestamp: 'Il y a 2 jours', completed: true }
-    ]
-  },
-  {
-    id: 'ord-05',
-    trackingNumber: 'LUM-58920',
-    createdAt: new Date(Date.now() - 5 * 24 * 3600 * 1000).toISOString(),
-    customer: {
-      fullName: 'Nadia Berrada',
-      phone: '+212 6 63 82 19 50',
-      email: 'n.berrada@tanger-arch.ma',
-      city: 'Tanger',
-      address: 'Boulevard Pasteur, Plateau Marshan, Tanger'
-    },
-    items: [
-      {
-        id: 'lum-bij-24-v-trio-velours',
-        product: INITIAL_PRODUCTS[23],
-        selectedVariant: INITIAL_PRODUCTS[23].variants[0],
-        quantity: 1
-      },
-      {
-        id: 'lum-bij-08-v-email-rouge',
-        product: INITIAL_PRODUCTS[7],
-        selectedVariant: INITIAL_PRODUCTS[7].variants[0],
-        quantity: 1
-      }
-    ],
-    subtotalMAD: 3240,
-    shippingFeeMAD: 0,
-    discountMAD: 324,
-    discountCode: 'LUMIERE10',
-    totalMAD: 2916,
-    paymentMethod: 'cash_on_delivery',
-    status: 'livree',
-    timeline: [
-      { status: 'validee', title: 'Commande confirmée', description: 'Enregistrée avec succès', timestamp: 'Il y a 5 jours', completed: true },
-      { status: 'atelier', title: 'Préparation en atelier', description: 'Contrôle émail & dorure', timestamp: 'Il y a 4 jours', completed: true },
-      { status: 'expediee', title: 'Expédition Express Tanger', description: 'Prise en charge', timestamp: 'Il y a 4 jours', completed: true },
-      { status: 'en_livraison', title: 'En cours de livraison', description: 'Coursier Tanger', timestamp: 'Il y a 3 jours', completed: true },
-      { status: 'livree', title: 'Livraison finale', description: 'Livrée et réglée', timestamp: 'Il y a 3 jours', completed: true }
-    ]
-  },
-  {
-    id: 'ord-06',
-    trackingNumber: 'LUM-49831',
-    createdAt: new Date(Date.now() - 6 * 24 * 3600 * 1000).toISOString(),
-    customer: {
-      fullName: 'Yasmine Kettani',
-      phone: '+212 6 64 19 04 33',
-      email: 'y.kettani@riad-fes.ma',
-      city: 'Fès',
-      address: 'Route d’Immouzzer, Montfleuri, Fès'
-    },
-    items: [
-      {
-        id: 'lum-bij-06-v-ear-paire',
-        product: INITIAL_PRODUCTS[5],
-        selectedVariant: INITIAL_PRODUCTS[5]?.variants[2] || INITIAL_PRODUCTS[5]?.variants[0],
-        quantity: 1
-      },
-      {
-        id: 'lum-bij-07-v-tri-moyen',
-        product: INITIAL_PRODUCTS[6],
-        selectedVariant: INITIAL_PRODUCTS[6].variants[0],
-        quantity: 1
-      }
-    ],
-    subtotalMAD: 2300,
-    shippingFeeMAD: 0,
-    discountMAD: 200,
-    discountCode: 'BIENVENUE',
-    totalMAD: 2100,
-    paymentMethod: 'cash_on_delivery',
-    status: 'validee',
-    timeline: [
-      { status: 'validee', title: 'Commande confirmée', description: 'Commande validée en attente de préparation', timestamp: 'Il y a 1 heure', completed: true },
-      { status: 'atelier', title: 'Préparation en atelier', description: 'En file d’attente atelier', timestamp: 'En cours', completed: false },
-      { status: 'expediee', title: 'Expédition Express Fès', description: 'À venir', timestamp: 'À venir', completed: false },
-      { status: 'en_livraison', title: 'En cours de livraison', description: 'À venir', timestamp: 'À venir', completed: false },
-      { status: 'livree', title: 'Livraison finale', description: 'Paiement à la livraison', timestamp: 'À venir', completed: false }
-    ]
-  }
-];
-
-const INITIAL_LOGS: ActivityLog[] = [
-  {
-    id: 'log-1',
-    timestamp: 'Aujourd’hui · 11:20',
-    actor: 'Coursier VIP #04',
-    action: 'Expédition en cours de livraison',
-    target: 'LUM-84912 (Casablanca)',
-    category: 'commande'
-  },
-  {
-    id: 'log-2',
-    timestamp: 'Aujourd’hui · 09:00',
-    actor: 'Atelier Orfèvrerie',
-    action: 'Contrôle dorure Or 24k & Cauri',
-    target: 'LUM-92305 (Parure Souveraine)',
-    category: 'commande'
-  },
-  {
-    id: 'log-3',
-    timestamp: 'Hier · 17:45',
-    actor: 'Direction Maison',
-    action: 'Alerte stock critique détectée',
-    target: 'Manchette Royale Brossée (3 restants)',
-    category: 'catalogue'
-  },
-  {
-    id: 'log-4',
-    timestamp: 'Hier · 14:10',
-    actor: 'Conciergerie VIP',
-    action: 'Activation privilège joaillerie',
-    target: 'Code VIP2026 (-15%)',
-    category: 'promotion'
-  }
-];
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const safeParseArray = <T,>(key: string, fallback: T[], validator?: (item: T) => boolean): T[] => {
@@ -479,24 +207,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   const [wishlist, setWishlist] = useState<string[]>(() =>
-    safeParseArray<string>('lumiere_jewelry_wishlist_v1', ['lum-bij-01', 'lum-bij-02'], (w) => typeof w === 'string')
+    safeParseArray<string>('lumiere_jewelry_wishlist_v2', [], (w) => typeof w === 'string')
   );
 
   const [orders, setOrders] = useState<Order[]>(() =>
     safeParseArray<Order>(
-      'lumiere_jewelry_orders_v1',
-      DEMO_ORDERS,
+      'lumiere_jewelry_orders_v2',
+      [],
       (o) => Boolean(o && o.id && o.trackingNumber && o.customer && Array.isArray(o.items) && o.items.every(it => it && it.product && it.selectedVariant))
     )
   );
 
   const [discountCodes, setDiscountCodes] = useState<DiscountCode[]>(() =>
-    safeParseArray<DiscountCode>('lumiere_jewelry_discounts_v1', INITIAL_DISCOUNT_CODES, (d) => Boolean(d && d.code))
+    safeParseArray<DiscountCode>('lumiere_jewelry_discounts_v2', INITIAL_DISCOUNT_CODES, (d) => Boolean(d && d.code))
   );
 
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>(() =>
-    safeParseArray<ActivityLog>('lumiere_jewelry_logs_v1', INITIAL_LOGS, (l) => Boolean(l && l.id))
+    safeParseArray<ActivityLog>('lumiere_jewelry_logs_v2', [], (l) => Boolean(l && l.id))
   );
+
+  // One-time cleanup of legacy _v1 cached demo orders, logs, wishlist, and discount usage counts
+  useEffect(() => {
+    try {
+      localStorage.removeItem('lumiere_jewelry_orders_v1');
+      localStorage.removeItem('lumiere_jewelry_logs_v1');
+      localStorage.removeItem('lumiere_jewelry_wishlist_v1');
+      localStorage.removeItem('lumiere_jewelry_discounts_v1');
+    } catch { /* ignore storage errors */ }
+  }, []);
 
   const [freeShippingThresholdMAD, setFreeShippingThresholdMADState] = useState<number>(() => {
     try {
@@ -607,19 +345,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [cart]);
 
   useEffect(() => {
-    try { localStorage.setItem('lumiere_jewelry_wishlist_v1', JSON.stringify(wishlist)); } catch { /* ignore quota errors */ }
+    try { localStorage.setItem('lumiere_jewelry_wishlist_v2', JSON.stringify(wishlist)); } catch { /* ignore quota errors */ }
   }, [wishlist]);
 
   useEffect(() => {
-    try { localStorage.setItem('lumiere_jewelry_orders_v1', JSON.stringify(orders)); } catch { /* ignore quota errors */ }
+    try { localStorage.setItem('lumiere_jewelry_orders_v2', JSON.stringify(orders)); } catch { /* ignore quota errors */ }
   }, [orders]);
 
   useEffect(() => {
-    try { localStorage.setItem('lumiere_jewelry_discounts_v1', JSON.stringify(discountCodes)); } catch { /* ignore quota errors */ }
+    try { localStorage.setItem('lumiere_jewelry_discounts_v2', JSON.stringify(discountCodes)); } catch { /* ignore quota errors */ }
   }, [discountCodes]);
 
   useEffect(() => {
-    try { localStorage.setItem('lumiere_jewelry_logs_v1', JSON.stringify(activityLogs)); } catch { /* ignore quota errors */ }
+    try { localStorage.setItem('lumiere_jewelry_logs_v2', JSON.stringify(activityLogs)); } catch { /* ignore quota errors */ }
   }, [activityLogs]);
 
   useEffect(() => {
@@ -957,6 +695,32 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(`Statut de la commande mis à jour : ${nextStatus}`);
   };
 
+  const deleteOrder = (orderId: string) => {
+    const target = orders.find(o => o.id === orderId);
+    setOrders(prev => prev.filter(o => o.id !== orderId));
+    if (target) {
+      if (selectedTrackingNumber === target.trackingNumber) {
+        setSelectedTrackingNumber(null);
+      }
+      appendLog(adminAccount.fullName, 'Commande supprimée', target.trackingNumber, 'commande');
+      showToast(`Commande ${target.trackingNumber} supprimée`, 'info');
+    }
+  };
+
+  const clearAllOrders = () => {
+    setOrders([]);
+    setSelectedTrackingNumber(null);
+    try { localStorage.removeItem('lumiere_jewelry_orders_v2'); } catch { /* ignore */ }
+    appendLog(adminAccount.fullName, 'Toutes les commandes supprimées', 'Base commandes vidée', 'commande');
+    showToast('Toutes les commandes ont été supprimées', 'info');
+  };
+
+  const clearActivityLogs = () => {
+    setActivityLogs([]);
+    try { localStorage.removeItem('lumiere_jewelry_logs_v2'); } catch { /* ignore */ }
+    showToast("Journal d'activité vidé", 'info');
+  };
+
   const updateProductStock = (productId: string, newStock: number) => {
     const safeStock = Math.max(0, newStock);
     const prod = products.find(p => p.id === productId);
@@ -1060,16 +824,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const resetToDefaultData = () => {
     setProducts(INITIAL_PRODUCTS);
-    setOrders(DEMO_ORDERS);
+    setOrders([]);
+    setWishlist([]);
     setDiscountCodes(INITIAL_DISCOUNT_CODES);
-    setActivityLogs(INITIAL_LOGS);
+    setActivityLogs([]);
+    setSelectedTrackingNumber(null);
     setFreeShippingThresholdMADState(FREE_SHIPPING_THRESHOLD_MAD);
     localStorage.removeItem('lumiere_jewelry_products_v1');
-    localStorage.removeItem('lumiere_jewelry_orders_v1');
-    localStorage.removeItem('lumiere_jewelry_discounts_v1');
-    localStorage.removeItem('lumiere_jewelry_logs_v1');
+    localStorage.removeItem('lumiere_jewelry_orders_v2');
+    localStorage.removeItem('lumiere_jewelry_wishlist_v2');
+    localStorage.removeItem('lumiere_jewelry_discounts_v2');
+    localStorage.removeItem('lumiere_jewelry_logs_v2');
     localStorage.removeItem('lumiere_shipping_threshold_v1');
-    showToast('Données de démonstration réinitialisées');
+    showToast('Données de la boutique réinitialisées');
   };
 
   const loginAdmin = (email: string, password: string) => {
@@ -1269,6 +1036,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsCartOpen,
         placeOrder,
         updateOrderStatus,
+        deleteOrder,
+        clearAllOrders,
+        clearActivityLogs,
         updateProductStock,
         updateProductPrice,
         updateProduct,

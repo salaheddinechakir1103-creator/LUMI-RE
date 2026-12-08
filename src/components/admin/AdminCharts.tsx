@@ -1,42 +1,69 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Order, Product } from '../../types';
 
 interface RevenueChartProps {
   orders: Order[];
 }
 
+const DAY_LABELS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const MONTH_LABELS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
+
 export const RevenueTimelineChart: React.FC<RevenueChartProps> = ({ orders }) => {
   const [period, setPeriod] = useState<'7d' | '6m'>('7d');
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  // Build realistic series anchored on live orders + historical baseline
-  const liveTotal = orders.reduce((s, o) => s + o.totalMAD, 0);
+  const activeOrders = useMemo(
+    () => orders.filter((o) => o.status !== 'annulee'),
+    [orders]
+  );
 
-  const series7d = [
-    { label: 'Lun', revenue: 12400, orders: 2 },
-    { label: 'Mar', revenue: 18900, orders: 3 },
-    { label: 'Mer', revenue: 15120, orders: 1 },
-    { label: 'Jeu', revenue: 48500, orders: 2 },
-    { label: 'Ven', revenue: 22350, orders: 3 },
-    { label: 'Sam', revenue: 31800, orders: 4 },
-    {
-      label: "Auj.",
-      revenue: Math.max(12420, Math.round(liveTotal * 0.28)),
-      orders: Math.max(2, orders.filter(o => o.status !== 'livree').length),
-    },
-  ];
+  const series7d = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-  const series6m = [
-    { label: 'Juil', revenue: 142000, orders: 18 },
-    { label: 'Août', revenue: 168500, orders: 22 },
-    { label: 'Sept', revenue: 194000, orders: 26 },
-    { label: 'Oct', revenue: 228400, orders: 31 },
-    { label: 'Nov', revenue: 276000, orders: 38 },
-    { label: 'Déc', revenue: Math.max(245000, liveTotal + 210000), orders: orders.length + 29 },
-  ];
+    return Array.from({ length: 7 }, (_, i) => {
+      const offset = 6 - i;
+      const dayStart = new Date(today);
+      dayStart.setDate(today.getDate() - offset);
+      const dayEnd = new Date(dayStart);
+      dayEnd.setDate(dayStart.getDate() + 1);
+
+      const dayOrders = activeOrders.filter((o) => {
+        const d = new Date(o.createdAt);
+        return d >= dayStart && d < dayEnd;
+      });
+
+      return {
+        label: offset === 0 ? "Auj." : DAY_LABELS[dayStart.getDay()],
+        revenue: dayOrders.reduce((sum, o) => sum + o.totalMAD, 0),
+        orders: dayOrders.length,
+      };
+    });
+  }, [activeOrders]);
+
+  const series6m = useMemo(() => {
+    const now = new Date();
+    return Array.from({ length: 6 }, (_, i) => {
+      const offset = 5 - i;
+      const monthDate = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+      const nextMonth = new Date(now.getFullYear(), now.getMonth() - offset + 1, 1);
+
+      const monthOrders = activeOrders.filter((o) => {
+        const d = new Date(o.createdAt);
+        return d >= monthDate && d < nextMonth;
+      });
+
+      return {
+        label: MONTH_LABELS[monthDate.getMonth()],
+        revenue: monthOrders.reduce((sum, o) => sum + o.totalMAD, 0),
+        orders: monthOrders.length,
+      };
+    });
+  }, [activeOrders]);
 
   const data = period === '7d' ? series7d : series6m;
-  const maxRevenue = Math.max(...data.map(d => d.revenue), 1);
+  const maxRevenue = Math.max(...data.map((d) => d.revenue), 1);
+  const hasRevenue = data.some((d) => d.revenue > 0);
 
   const svgWidth = 680;
   const svgHeight = 220;
@@ -49,7 +76,9 @@ export const RevenueTimelineChart: React.FC<RevenueChartProps> = ({ orders }) =>
 
   const points = data.map((d, idx) => {
     const x = padLeft + (idx / Math.max(1, data.length - 1)) * plotW;
-    const y = padTop + plotH - (d.revenue / maxRevenue) * plotH;
+    const y = hasRevenue
+      ? padTop + plotH - (d.revenue / maxRevenue) * plotH
+      : padTop + plotH;
     return { x, y, ...d };
   });
 
@@ -78,7 +107,7 @@ export const RevenueTimelineChart: React.FC<RevenueChartProps> = ({ orders }) =>
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              Volume : <strong className="text-[#D4AF37]">{totalPeriodOrders} commandes</strong>
+              Volume : <strong className="text-[#D4AF37]">{totalPeriodOrders} commande{totalPeriodOrders > 1 ? 's' : ''}</strong>
             </span>
           </div>
         </div>
@@ -150,7 +179,7 @@ export const RevenueTimelineChart: React.FC<RevenueChartProps> = ({ orders }) =>
           {points.map((pt, idx) => {
             const isHovered = hoveredIdx === idx;
             return (
-              <g key={pt.label}>
+              <g key={`${pt.label}-${idx}`}>
                 {isHovered && (
                   <line
                     x1={pt.x}
@@ -239,6 +268,7 @@ export const CategoryBreakdownChart: React.FC<CategoryBreakdownProps> = ({ order
   };
 
   orders.forEach((order) => {
+    if (order.status === 'annulee') return;
     order.items.forEach((item) => {
       const cat = item.product.category;
       const unit = item.product.priceMAD + (item.selectedVariant.priceModifierMAD || 0);
@@ -246,18 +276,15 @@ export const CategoryBreakdownChart: React.FC<CategoryBreakdownProps> = ({ order
     });
   });
 
-  const totalCatRevenue = Math.max(
-    1,
-    Object.values(revenueByCat).reduce((a, b) => a + b, 0)
-  );
+  const sumRevenue = Object.values(revenueByCat).reduce((a, b) => a + b, 0);
 
   const sortedCategories = Object.entries(revenueByCat)
     .map(([key, amount]) => ({
       id: key,
       label: categoryLabels[key] || key,
       amount,
-      percent: Math.round((amount / totalCatRevenue) * 100),
-      skuCount: products.filter(p => p.category === key).length,
+      percent: sumRevenue > 0 ? Math.round((amount / sumRevenue) * 100) : 0,
+      skuCount: products.filter((p) => p.category === key).length,
     }))
     .sort((a, b) => b.amount - a.amount);
 
@@ -299,7 +326,7 @@ export const CategoryBreakdownChart: React.FC<CategoryBreakdownProps> = ({ order
                     ? 'bg-amber-500/80'
                     : 'bg-zinc-500'
                 }`}
-                style={{ width: `${Math.max(4, cat.percent)}%` }}
+                style={{ width: `${cat.amount > 0 ? Math.max(4, cat.percent) : 0}%` }}
               />
             </div>
           </div>

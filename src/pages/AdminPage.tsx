@@ -62,6 +62,9 @@ export const AdminPage: React.FC = () => {
     activityLogs,
     freeShippingThresholdMAD,
     updateOrderStatus,
+    deleteOrder,
+    clearAllOrders,
+    clearActivityLogs,
     updateProductStock,
     updateProductPrice,
     updateProduct,
@@ -97,6 +100,8 @@ export const AdminPage: React.FC = () => {
   // Orders filters
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState<'all' | OrderStatus>('all');
+  const [confirmClearOrders, setConfirmClearOrders] = useState(false);
+  const [confirmDeleteOrderId, setConfirmDeleteOrderId] = useState<string | null>(null);
 
   // Products filters & inline edits
   const [productSearch, setProductSearch] = useState('');
@@ -513,7 +518,7 @@ export const AdminPage: React.FC = () => {
                 <div className="p-5 bg-[#121218] border border-white/10">
                   <div className="flex items-center justify-between text-[11px] text-zinc-400 uppercase tracking-wider">
                     <span>Chiffre d'Affaires</span>
-                    <span className="text-emerald-400">+18,4%</span>
+                    <span className="text-emerald-400">{activeOrders.length} validée{activeOrders.length > 1 ? 's' : ''}</span>
                   </div>
                   <div className="text-2xl font-bold text-[#D4AF37] tabular-nums mt-2">
                     {totalRevenueMAD.toLocaleString('fr-FR')} MAD
@@ -598,56 +603,62 @@ export const AdminPage: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[540px] text-left text-xs font-mono">
-                      <thead className="border-b border-white/10 text-zinc-400">
-                        <tr>
-                          <th className="py-2.5 pr-3">Suivi</th>
-                          <th className="py-2.5 pr-3">Client</th>
-                          <th className="py-2.5 pr-3">Ville</th>
-                          <th className="py-2.5 pr-3 text-right">Montant</th>
-                          <th className="py-2.5 pr-3">Statut</th>
-                          <th className="py-2.5 text-right">Détail</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/5">
-                        {orders.slice(0, 6).map((o) => {
-                          const meta = STATUS_META[o.status] || STATUS_META.validee;
-                          return (
-                            <tr
-                              key={o.id}
-                              onClick={() => setInspectedOrderId(o.id)}
-                              className="hover:bg-white/[0.03] cursor-pointer transition-colors"
-                            >
-                              <td className="py-3 pr-3 text-[#D4AF37] font-semibold">{o.trackingNumber}</td>
-                              <td className="py-3 pr-3 text-white font-sans">{o.customer.fullName}</td>
-                              <td className="py-3 pr-3 text-zinc-400">{o.customer.city}</td>
-                              <td className="py-3 pr-3 text-right text-white tabular-nums font-semibold">
-                                {o.totalMAD.toLocaleString('fr-FR')} MAD
-                              </td>
-                              <td className="py-3 pr-3">
-                                <span className={`text-[10px] uppercase px-2 py-0.5 border ${meta.tone}`}>
-                                  {meta.label}
-                                </span>
-                              </td>
-                              <td className="py-3 text-right">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setInspectedOrderId(o.id);
-                                  }}
-                                  className="p-1 text-zinc-400 hover:text-white cursor-pointer"
-                                  title="Inspecter la commande"
-                                >
-                                  <Eye className="w-3.5 h-3.5" />
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                  {orders.length === 0 ? (
+                    <div className="py-10 text-center text-xs font-mono text-zinc-500 border border-white/5 bg-black/20">
+                      Aucune commande client enregistrée pour le moment.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[540px] text-left text-xs font-mono">
+                        <thead className="border-b border-white/10 text-zinc-400">
+                          <tr>
+                            <th className="py-2.5 pr-3">Suivi</th>
+                            <th className="py-2.5 pr-3">Client</th>
+                            <th className="py-2.5 pr-3">Ville</th>
+                            <th className="py-2.5 pr-3 text-right">Montant</th>
+                            <th className="py-2.5 pr-3">Statut</th>
+                            <th className="py-2.5 text-right">Détail</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/5">
+                          {orders.slice(0, 6).map((o) => {
+                            const meta = STATUS_META[o.status] || STATUS_META.validee;
+                            return (
+                              <tr
+                                key={o.id}
+                                onClick={() => setInspectedOrderId(o.id)}
+                                className="hover:bg-white/[0.03] cursor-pointer transition-colors"
+                              >
+                                <td className="py-3 pr-3 text-[#D4AF37] font-semibold">{o.trackingNumber}</td>
+                                <td className="py-3 pr-3 text-white font-sans">{o.customer.fullName}</td>
+                                <td className="py-3 pr-3 text-zinc-400">{o.customer.city}</td>
+                                <td className="py-3 pr-3 text-right text-white tabular-nums font-semibold">
+                                  {o.totalMAD.toLocaleString('fr-FR')} MAD
+                                </td>
+                                <td className="py-3 pr-3">
+                                  <span className={`text-[10px] uppercase px-2 py-0.5 border ${meta.tone}`}>
+                                    {meta.label}
+                                  </span>
+                                </td>
+                                <td className="py-3 text-right">
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setInspectedOrderId(o.id);
+                                    }}
+                                    className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                                    title="Inspecter la commande"
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right Column: Low Stock Quick Restock */}
@@ -809,25 +820,31 @@ export const AdminPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-4 pt-2">
-                    {cityStats.map((c) => {
-                      const pct = Math.round((c.revenueMAD / Math.max(1, totalRevenueMAD)) * 100);
-                      return (
-                        <div key={c.city} className="space-y-1.5 font-mono text-xs">
-                          <div className="flex justify-between">
-                            <span className="text-white font-sans font-medium">
-                              {c.city}{' '}
-                              <span className="text-zinc-500 font-mono text-[11px]">({c.ordersCount} cmd)</span>
-                            </span>
-                            <span className="text-[#D4AF37] tabular-nums">
-                              {c.revenueMAD.toLocaleString('fr-FR')} MAD
-                            </span>
+                    {cityStats.length === 0 ? (
+                      <p className="text-xs font-mono text-zinc-500 py-8 text-center">
+                        Aucune vente par ville enregistrée pour le moment.
+                      </p>
+                    ) : (
+                      cityStats.map((c) => {
+                        const pct = Math.round((c.revenueMAD / Math.max(1, totalRevenueMAD)) * 100);
+                        return (
+                          <div key={c.city} className="space-y-1.5 font-mono text-xs">
+                            <div className="flex justify-between">
+                              <span className="text-white font-sans font-medium">
+                                {c.city}{' '}
+                                <span className="text-zinc-500 font-mono text-[11px]">({c.ordersCount} cmd)</span>
+                              </span>
+                              <span className="text-[#D4AF37] tabular-nums">
+                                {c.revenueMAD.toLocaleString('fr-FR')} MAD
+                              </span>
+                            </div>
+                            <div className="w-full h-1.5 bg-white/5">
+                              <div className="h-full bg-[#D4AF37]" style={{ width: `${Math.max(4, pct)}%` }} />
+                            </div>
                           </div>
-                          <div className="w-full h-1.5 bg-white/5">
-                            <div className="h-full bg-[#D4AF37]" style={{ width: `${Math.max(4, pct)}%` }} />
-                          </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })
+                    )}
                   </div>
                 </div>
               </div>
@@ -849,15 +866,48 @@ export const AdminPage: React.FC = () => {
                   </h1>
                 </div>
 
-                <div className="relative w-full md:w-80">
-                  <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    placeholder="N° suivi, client, ville ou tél..."
-                    value={orderSearch}
-                    onChange={(e) => setOrderSearch(e.target.value)}
-                    className="w-full bg-[#121218] border border-white/15 pl-9 pr-4 py-2 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D4AF37]"
-                  />
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <div className="relative w-full sm:w-72">
+                    <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      placeholder="N° suivi, client, ville ou tél..."
+                      value={orderSearch}
+                      onChange={(e) => setOrderSearch(e.target.value)}
+                      className="w-full bg-[#121218] border border-white/15 pl-9 pr-4 py-2 text-xs font-mono text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+
+                  {orders.length > 0 && (
+                    confirmClearOrders ? (
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => {
+                            clearAllOrders();
+                            setConfirmClearOrders(false);
+                            setInspectedOrderId(null);
+                          }}
+                          className="px-3 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-mono uppercase font-semibold cursor-pointer"
+                        >
+                          Confirmer Tout Supprimer
+                        </button>
+                        <button
+                          onClick={() => setConfirmClearOrders(false)}
+                          className="px-3 py-2 bg-white/10 text-zinc-300 text-xs font-mono cursor-pointer"
+                        >
+                          Annuler
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setConfirmClearOrders(true)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-red-950/30 hover:bg-red-900/50 border border-red-500/30 text-red-200 text-xs font-mono uppercase cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Vider les Commandes</span>
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
 
@@ -954,13 +1004,36 @@ export const AdminPage: React.FC = () => {
                             </select>
                           </td>
                           <td className="py-3.5 px-4 text-right">
-                            <button
-                              onClick={() => setInspectedOrderId(order.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/5 hover:bg-[#D4AF37] hover:text-black border border-white/10 text-[11px] transition-colors cursor-pointer"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>Dossier</span>
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <button
+                                onClick={() => setInspectedOrderId(order.id)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/5 hover:bg-[#D4AF37] hover:text-black border border-white/10 text-[11px] transition-colors cursor-pointer"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>Dossier</span>
+                              </button>
+                              {confirmDeleteOrderId === order.id ? (
+                                <button
+                                  onClick={() => {
+                                    deleteOrder(order.id);
+                                    setConfirmDeleteOrderId(null);
+                                    if (inspectedOrderId === order.id) setInspectedOrderId(null);
+                                  }}
+                                  className="px-2 py-1.5 bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold cursor-pointer"
+                                >
+                                  Confirmer
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => setConfirmDeleteOrderId(order.id)}
+                                  className="p-1.5 bg-red-950/30 hover:bg-red-900/50 border border-red-500/30 text-red-300 transition-colors cursor-pointer"
+                                  title="Supprimer cette commande"
+                                  aria-label="Supprimer cette commande"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1432,61 +1505,70 @@ export const AdminPage: React.FC = () => {
               </div>
 
               <div className="bg-[#121218] border border-white/10 overflow-x-auto">
-                <table className="w-full min-w-[620px] text-left text-xs font-mono">
-                  <thead className="border-b border-white/10 text-zinc-400 bg-black/30">
-                    <tr>
-                      <th className="py-3.5 px-4">Client</th>
-                      <th className="py-3.5 px-4">Ville</th>
-                      <th className="py-3.5 px-4">Statut Cercle</th>
-                      <th className="py-3.5 px-4 text-right">Commandes</th>
-                      <th className="py-3.5 px-4 text-right">Total Dépensé</th>
-                      <th className="py-3.5 px-4 text-right">Contact</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {customersDirectory.map((c) => {
-                      const tier =
-                        c.totalSpentMAD >= 20000
-                          ? { label: 'Ambassadeur', tone: 'text-[#D4AF37] border-[#D4AF37]/40 bg-[#D4AF37]/10' }
-                          : c.totalSpentMAD >= 8000
-                          ? { label: 'Privilège', tone: 'text-amber-200 border-amber-400/30 bg-amber-500/10' }
-                          : { label: 'Membre', tone: 'text-zinc-300 border-white/15 bg-white/5' };
-                      const cleanPhone = c.phone.replace(/[^0-9]/g, '');
+                {customersDirectory.length === 0 ? (
+                  <div className="p-12 text-center space-y-2">
+                    <p className="text-sm font-editorial text-white">Aucun client enregistré</p>
+                    <p className="text-xs font-mono text-zinc-500">
+                      Les fiches clientes apparaîtront automatiquement dès la première commande validée.
+                    </p>
+                  </div>
+                ) : (
+                  <table className="w-full min-w-[620px] text-left text-xs font-mono">
+                    <thead className="border-b border-white/10 text-zinc-400 bg-black/30">
+                      <tr>
+                        <th className="py-3.5 px-4">Client</th>
+                        <th className="py-3.5 px-4">Ville</th>
+                        <th className="py-3.5 px-4">Statut Cercle</th>
+                        <th className="py-3.5 px-4 text-right">Commandes</th>
+                        <th className="py-3.5 px-4 text-right">Total Dépensé</th>
+                        <th className="py-3.5 px-4 text-right">Contact</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {customersDirectory.map((c) => {
+                        const tier =
+                          c.totalSpentMAD >= 20000
+                            ? { label: 'Ambassadeur', tone: 'text-[#D4AF37] border-[#D4AF37]/40 bg-[#D4AF37]/10' }
+                            : c.totalSpentMAD >= 8000
+                            ? { label: 'Privilège', tone: 'text-amber-200 border-amber-400/30 bg-amber-500/10' }
+                            : { label: 'Membre', tone: 'text-zinc-300 border-white/15 bg-white/5' };
+                        const cleanPhone = c.phone.replace(/[^0-9]/g, '');
 
-                      return (
-                        <tr key={c.phone + c.fullName} className="hover:bg-white/[0.02]">
-                          <td className="py-3.5 px-4">
-                            <div className="text-white font-sans font-medium text-sm">{c.fullName}</div>
-                            <div className="text-[11px] text-zinc-400">{c.phone} · {c.email}</div>
-                          </td>
-                          <td className="py-3.5 px-4 text-zinc-300">{c.city}</td>
-                          <td className="py-3.5 px-4">
-                            <span className={`text-[10px] uppercase px-2 py-0.5 border ${tier.tone}`}>
-                              {tier.label}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 text-right text-white tabular-nums">{c.ordersCount}</td>
-                          <td className="py-3.5 px-4 text-right text-[#D4AF37] font-semibold tabular-nums">
-                            {c.totalSpentMAD.toLocaleString('fr-FR')} MAD
-                          </td>
-                          <td className="py-3.5 px-4 text-right">
-                            <a
-                              href={`https://wa.me/${cleanPhone || '212600000000'}?text=${encodeURIComponent(
-                                `Bonjour ${c.fullName}, la Conciergerie Maison Lumière vous souhaite une excellente journée.`
-                              )}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 border border-emerald-500/30 text-[11px]"
-                            >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              <span>WhatsApp</span>
-                            </a>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                        return (
+                          <tr key={c.phone + c.fullName} className="hover:bg-white/[0.02]">
+                            <td className="py-3.5 px-4">
+                              <div className="text-white font-sans font-medium text-sm">{c.fullName}</div>
+                              <div className="text-[11px] text-zinc-400">{c.phone} · {c.email}</div>
+                            </td>
+                            <td className="py-3.5 px-4 text-zinc-300">{c.city}</td>
+                            <td className="py-3.5 px-4">
+                              <span className={`text-[10px] uppercase px-2 py-0.5 border ${tier.tone}`}>
+                                {tier.label}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 text-right text-white tabular-nums">{c.ordersCount}</td>
+                            <td className="py-3.5 px-4 text-right text-[#D4AF37] font-semibold tabular-nums">
+                              {c.totalSpentMAD.toLocaleString('fr-FR')} MAD
+                            </td>
+                            <td className="py-3.5 px-4 text-right">
+                              <a
+                                href={`https://wa.me/${cleanPhone || '212600000000'}?text=${encodeURIComponent(
+                                  `Bonjour ${c.fullName}, la Conciergerie Maison Lumière vous souhaite une excellente journée.`
+                                )}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 border border-emerald-500/30 text-[11px]"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" />
+                                <span>WhatsApp</span>
+                              </a>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
               </div>
             </div>
           )}
@@ -1518,29 +1600,44 @@ export const AdminPage: React.FC = () => {
                       {cat === 'all' ? 'Tout' : cat}
                     </button>
                   ))}
+                  {activityLogs.length > 0 && (
+                    <button
+                      onClick={clearActivityLogs}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono uppercase bg-red-950/30 hover:bg-red-900/50 border border-red-500/30 text-red-200 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Vider</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
               <div className="bg-[#121218] border border-white/10 divide-y divide-white/5 font-mono text-xs">
-                {filteredLogs.map((log) => (
-                  <div key={log.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-start sm:items-center gap-3">
-                      <Clock className="w-3.5 h-3.5 text-[#D4AF37] shrink-0 mt-0.5 sm:mt-0" />
-                      <div>
-                        <span className="text-white font-semibold">{log.action}</span>
-                        <span className="text-zinc-500 mx-2">·</span>
-                        <span className="text-[#D4AF37]">{log.target}</span>
-                        <div className="text-[11px] text-zinc-500 mt-0.5">Par {log.actor}</div>
+                {filteredLogs.length === 0 ? (
+                  <div className="p-12 text-center text-zinc-500">
+                    Aucune activité enregistrée dans ce journal pour le moment.
+                  </div>
+                ) : (
+                  filteredLogs.map((log) => (
+                    <div key={log.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-start sm:items-center gap-3">
+                        <Clock className="w-3.5 h-3.5 text-[#D4AF37] shrink-0 mt-0.5 sm:mt-0" />
+                        <div>
+                          <span className="text-white font-semibold">{log.action}</span>
+                          <span className="text-zinc-500 mx-2">·</span>
+                          <span className="text-[#D4AF37]">{log.target}</span>
+                          <div className="text-[11px] text-zinc-500 mt-0.5">Par {log.actor}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="text-[10px] uppercase px-2 py-0.5 bg-white/5 border border-white/10 text-zinc-300">
+                          {log.category}
+                        </span>
+                        <span className="text-zinc-400 tabular-nums">{log.timestamp}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-[10px] uppercase px-2 py-0.5 bg-white/5 border border-white/10 text-zinc-300">
-                        {log.category}
-                      </span>
-                      <span className="text-zinc-400 tabular-nums">{log.timestamp}</span>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -1998,14 +2095,14 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Backup & Demo Reset */}
+              {/* Backup & Reset */}
               <div className="bg-[#121218] border border-white/10 p-6 space-y-4 font-mono text-xs">
                 <div className="flex items-center gap-2 text-white font-sans text-base font-medium">
                   <ShieldAlert className="w-4 h-4 text-amber-400" />
-                  <span>Persistance Démonstration & Sauvegarde</span>
+                  <span>Sauvegarde &amp; Réinitialisation</span>
                 </div>
                 <p className="text-zinc-400 font-sans leading-relaxed">
-                  Toutes les modifications (produits, commandes, codes promo, journaux) sont enregistrées localement dans votre navigateur via <code className="text-zinc-200">localStorage</code> pour la démonstration. Vous pouvez exporter une sauvegarde JSON ou restaurer les données initiales.
+                  Toutes les modifications (produits, commandes, codes promo, journaux) sont enregistrées localement dans votre navigateur. Vous pouvez exporter une sauvegarde JSON ou restaurer les paramètres initiaux.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -2042,7 +2139,7 @@ export const AdminPage: React.FC = () => {
                       className="flex items-center gap-2 px-4 py-2.5 bg-amber-950/30 hover:bg-amber-900/40 border border-amber-500/30 text-amber-200 uppercase cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Réinitialiser les Données Démo</span>
+                      <span>Réinitialiser les Données</span>
                     </button>
                   )}
                 </div>

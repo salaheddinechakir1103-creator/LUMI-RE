@@ -35,9 +35,10 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
     try {
       localStorage.removeItem('lumiere_jewelry_products_v1');
       localStorage.removeItem('lumiere_jewelry_cart_v1');
-      localStorage.removeItem('lumiere_jewelry_orders_v1');
-      localStorage.removeItem('lumiere_jewelry_discounts_v1');
-      localStorage.removeItem('lumiere_jewelry_logs_v1');
+      localStorage.removeItem('lumiere_jewelry_orders_v2');
+      localStorage.removeItem('lumiere_jewelry_discounts_v2');
+      localStorage.removeItem('lumiere_jewelry_logs_v2');
+      localStorage.removeItem('lumiere_jewelry_wishlist_v2');
     } catch {
       // ignore
     }

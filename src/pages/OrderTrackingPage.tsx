@@ -108,7 +108,7 @@ export const OrderTrackingPage: React.FC = () => {
               <Search className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-3.5" />
               <input
                 type="text"
-                placeholder="Entrez votre numéro de suivi (ex: LUM-84912, LUM-92305)..."
+                placeholder="Entrez votre numéro de suivi (ex: LUM-00000)..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="w-full bg-black/50 border border-white/15 pl-10 pr-4 py-3 text-xs uppercase font-mono text-white placeholder:normal-case placeholder:text-zinc-500 focus:outline-none focus:border-[#D4AF37]"
@@ -129,25 +129,27 @@ export const OrderTrackingPage: React.FC = () => {
           )}
 
           {/* Quick Select Recent Orders */}
-          <div className="flex items-center gap-2 pt-2 text-xs font-mono text-zinc-400 flex-wrap">
-            <span className="text-zinc-500">Commandes récentes :</span>
-            {orders.slice(0, 6).map((o) => (
-              <button
-                key={o.id}
-                onClick={() => {
-                  setActiveOrderId(o.id);
-                  setSearchNotFound(false);
-                }}
-                className={`px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
-                  activeOrder?.id === o.id
-                    ? 'border-[#D4AF37] text-[#D4AF37] bg-[#D4AF37]/10'
-                    : 'border-white/10 hover:border-white/20 text-zinc-300'
-                }`}
-              >
-                {o.trackingNumber} ({o.customer.city})
-              </button>
-            ))}
-          </div>
+          {orders.length > 0 && (
+            <div className="flex items-center gap-2 pt-2 text-xs font-mono text-zinc-400 flex-wrap">
+              <span className="text-zinc-500">Commandes récentes :</span>
+              {orders.slice(0, 6).map((o) => (
+                <button
+                  key={o.id}
+                  onClick={() => {
+                    setActiveOrderId(o.id);
+                    setSearchNotFound(false);
+                  }}
+                  className={`px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
+                    activeOrder?.id === o.id
+                      ? 'border-[#D4AF37] text-[#D4AF37] bg-[#D4AF37]/10'
+                      : 'border-white/10 hover:border-white/20 text-zinc-300'
+                  }`}
+                >
+                  {o.trackingNumber} ({o.customer.city})
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Active Order Card */}
@@ -295,8 +297,14 @@ export const OrderTrackingPage: React.FC = () => {
         ) : (
           <div className="text-center py-16 bg-[#121218] border border-white/10 p-6">
             <Package className="w-12 h-12 text-zinc-600 mx-auto mb-3" />
-            <p className="text-white font-editorial text-lg">Aucune commande trouvée</p>
-            <p className="text-xs text-zinc-400 mt-1">Veuillez vérifier votre numéro de suivi.</p>
+            <p className="text-white font-editorial text-lg">
+              {orders.length === 0 ? 'Aucune commande enregistrée pour le moment' : 'Aucune commande trouvée'}
+            </p>
+            <p className="text-xs text-zinc-400 mt-1">
+              {orders.length === 0
+                ? 'Saisissez votre numéro de suivi après confirmation de commande pour suivre sa livraison.'
+                : 'Veuillez vérifier votre numéro de suivi.'}
+            </p>
           </div>
         )}
 

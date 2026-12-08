@@ -206,7 +206,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         ))}
       </nav>
 
-      {/* Admin Account Profile, Demo Persistence & Store Return */}
+      {/* Admin Account Profile, Persistence & Store Return */}
       <div className="p-4 border-t border-white/10 space-y-2.5 bg-[#08080B]">
         <div className="flex items-center gap-2.5 px-2.5 py-2 bg-[#12121A] border border-[#D4AF37]/25">
           <div className="w-8 h-8 bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37] font-editorial text-sm font-semibold flex items-center justify-center shrink-0">
@@ -225,7 +225,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
         <div className="flex items-start gap-2 px-2.5 py-1.5 bg-white/[0.02] border border-white/10 text-[10px] text-zinc-400">
           <Database className="w-3.5 h-3.5 text-[#D4AF37] shrink-0 mt-0.5" />
-          <span className="leading-snug">Mode Démonstration · Sauvegarde locale active</span>
+          <span className="leading-snug">Console Direction · Sauvegarde locale active</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
