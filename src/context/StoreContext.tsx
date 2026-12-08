@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, CartItem, Order, ProductVariant, DiscountCode, ActivityLog, AdminAccount } from '../types';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { Product, CartItem, Order, ProductVariant, DiscountCode, ActivityLog, AdminAccount, BusinessSettings } from '../types';
 import { INITIAL_PRODUCTS, DISCOUNT_CODES } from '../data/products';
 import { MOROCCAN_CITIES, FREE_SHIPPING_THRESHOLD_MAD } from '../data/moroccanCities';
 
@@ -25,10 +25,18 @@ interface StoreContextType {
   isCartOpen: boolean;
   toasts: Toast[];
   adminAccount: AdminAccount;
+  adminAccounts: AdminAccount[];
   isAdminAuthenticated: boolean;
+  businessSettings: BusinessSettings;
+  shopSearchQuery: string;
+  shopOnlyWishlist: boolean;
+  selectedTrackingNumber: string | null;
 
   // Actions
   navigateTo: (page: string, productId?: string, collectionCat?: string) => void;
+  setShopSearchQuery: (q: string) => void;
+  setShopOnlyWishlist: (val: boolean) => void;
+  setSelectedTrackingNumber: (num: string | null) => void;
   addToCart: (product: Product, variant?: ProductVariant, quantity?: number) => void;
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, newQty: number) => void;
@@ -62,12 +70,13 @@ interface StoreContextType {
   removeToast: (id: string) => void;
   loginAdmin: (email: string, password: string) => { success: boolean; message: string };
   logoutAdmin: () => void;
-  createAdminAccount: (payload: {
+  addAdminAccount: (payload: {
     fullName: string;
     email: string;
     role: string;
     password: string;
   }) => { success: boolean; message: string };
+  removeAdminAccount: (id: string) => { success: boolean; message: string };
   updateAdminProfile: (payload: {
     fullName: string;
     email: string;
@@ -77,6 +86,7 @@ interface StoreContextType {
     currentPassword: string,
     newPassword: string
   ) => { success: boolean; message: string };
+  updateBusinessSettings: (settings: BusinessSettings) => { success: boolean; message: string };
 
   // Computations
   cartSubtotalMAD: number;
@@ -93,6 +103,62 @@ const DEFAULT_ADMIN_ACCOUNT: AdminAccount = {
   role: 'Directrice Maison & Orfèvrerie',
   password: 'Lumiere2026!',
   createdAt: '2026-01-15T09:00:00.000Z',
+  isPrimary: true,
+};
+
+const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
+  brandName: 'LUMIÈRE STORE',
+  whatsappNumber: '212661204080',
+  displayPhone: '+212 6 61 20 40 80',
+  contactEmail: 'conciergerie@lumiere.ma',
+  instagramHandle: '@lumierestore.ma',
+};
+
+const parseInitialRoute = (): {
+  page: string;
+  productId: string | null;
+  category: string | null;
+  trackingNumber: string | null;
+} => {
+  try {
+    const rawHash = window.location.hash.replace(/^#\/?/, '');
+    if (!rawHash) return { page: 'accueil', productId: 'lum-bij-01', category: null, trackingNumber: null };
+    const [seg0, seg1] = rawHash.split('/').filter(Boolean);
+    if (seg0 === 'boutique') return { page: 'boutique', productId: null, category: seg1 || null, trackingNumber: null };
+    if (seg0 === 'collections') return { page: 'collections', productId: null, category: null, trackingNumber: null };
+    if (seg0 === 'bijou' && seg1) return { page: 'fiche_produit', productId: seg1, category: null, trackingNumber: null };
+    if (seg0 === 'checkout' || seg0 === 'panier') return { page: 'checkout', productId: null, category: null, trackingNumber: null };
+    if (seg0 === 'suivi') return { page: 'suivi', productId: null, category: null, trackingNumber: seg1 || null };
+    if (seg0 === 'maison') return { page: 'a_propos', productId: null, category: null, trackingNumber: null };
+    if (seg0 === 'conciergerie' || seg0 === 'contact') return { page: 'contact', productId: null, category: null, trackingNumber: null };
+    if (seg0 === 'admin') return { page: 'admin', productId: null, category: null, trackingNumber: null };
+    return { page: 'accueil', productId: 'lum-bij-01', category: null, trackingNumber: null };
+  } catch {
+    return { page: 'accueil', productId: 'lum-bij-01', category: null, trackingNumber: null };
+  }
+};
+
+const buildHashForRoute = (page: string, productId?: string | null, category?: string | null): string => {
+  switch (page) {
+    case 'boutique':
+      return category && category !== 'all' ? `#/boutique/${encodeURIComponent(category)}` : '#/boutique';
+    case 'collections':
+      return '#/collections';
+    case 'fiche_produit':
+      return `#/bijou/${encodeURIComponent(productId || 'lum-bij-01')}`;
+    case 'checkout':
+      return '#/checkout';
+    case 'suivi':
+      return '#/suivi';
+    case 'a_propos':
+      return '#/maison';
+    case 'contact':
+      return '#/conciergerie';
+    case 'admin':
+      return '#/admin';
+    default:
+      return '#/';
+  }
 };
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
@@ -442,19 +508,60 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   });
 
-  const [adminAccount, setAdminAccount] = useState<AdminAccount>(() => {
+  const [adminAccounts, setAdminAccounts] = useState<AdminAccount[]>(() => {
     try {
-      const saved = localStorage.getItem('lumiere_admin_account_v1');
-      if (!saved) return DEFAULT_ADMIN_ACCOUNT;
-      const parsed = JSON.parse(saved);
-      if (parsed && typeof parsed.email === 'string' && typeof parsed.password === 'string' && typeof parsed.fullName === 'string') {
-        return parsed;
+      const savedList = localStorage.getItem('lumiere_admin_accounts_v1');
+      if (savedList) {
+        const parsed = JSON.parse(savedList);
+        if (
+          Array.isArray(parsed) &&
+          parsed.length > 0 &&
+          parsed.every(
+            (a) =>
+              a &&
+              typeof a.id === 'string' &&
+              typeof a.email === 'string' &&
+              typeof a.password === 'string' &&
+              typeof a.fullName === 'string'
+          )
+        ) {
+          const hasPrimary = parsed.some((a) => a.isPrimary);
+          return hasPrimary
+            ? parsed
+            : parsed.map((a, idx) => (idx === 0 ? { ...a, isPrimary: true } : a));
+        }
       }
-      return DEFAULT_ADMIN_ACCOUNT;
+      // Migration fallback from legacy single-account storage
+      const legacySaved = localStorage.getItem('lumiere_admin_account_v1');
+      if (legacySaved) {
+        const parsedLegacy = JSON.parse(legacySaved);
+        if (
+          parsedLegacy &&
+          typeof parsedLegacy.email === 'string' &&
+          typeof parsedLegacy.password === 'string' &&
+          typeof parsedLegacy.fullName === 'string'
+        ) {
+          return [{ ...parsedLegacy, isPrimary: true }];
+        }
+      }
+      return [DEFAULT_ADMIN_ACCOUNT];
     } catch {
-      return DEFAULT_ADMIN_ACCOUNT;
+      return [DEFAULT_ADMIN_ACCOUNT];
     }
   });
+
+  const [currentAdminId, setCurrentAdminId] = useState<string>(() => {
+    try {
+      return localStorage.getItem('lumiere_admin_session_id_v1') || DEFAULT_ADMIN_ACCOUNT.id;
+    } catch {
+      return DEFAULT_ADMIN_ACCOUNT.id;
+    }
+  });
+
+  const adminAccount = useMemo(
+    () => adminAccounts.find((a) => a.id === currentAdminId) || adminAccounts[0] || DEFAULT_ADMIN_ACCOUNT,
+    [adminAccounts, currentAdminId]
+  );
 
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
     try {
@@ -464,9 +571,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   });
 
-  const [activePage, setActivePage] = useState<string>('accueil');
-  const [selectedProductId, setSelectedProductId] = useState<string | null>('lum-bij-01');
-  const [activeCollectionCategory, setActiveCollectionCategory] = useState<string | null>(null);
+  const [businessSettings, setBusinessSettings] = useState<BusinessSettings>(() => {
+    try {
+      const saved = localStorage.getItem('lumiere_business_settings_v1');
+      if (!saved) return DEFAULT_BUSINESS_SETTINGS;
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed.whatsappNumber === 'string' && typeof parsed.brandName === 'string') {
+        return { ...DEFAULT_BUSINESS_SETTINGS, ...parsed };
+      }
+      return DEFAULT_BUSINESS_SETTINGS;
+    } catch {
+      return DEFAULT_BUSINESS_SETTINGS;
+    }
+  });
+
+  const initialRoute = parseInitialRoute();
+  const [activePage, setActivePage] = useState<string>(initialRoute.page);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(initialRoute.productId || 'lum-bij-01');
+  const [activeCollectionCategory, setActiveCollectionCategory] = useState<string | null>(initialRoute.category);
+  const [shopSearchQuery, setShopSearchQuery] = useState<string>('');
+  const [shopOnlyWishlist, setShopOnlyWishlist] = useState<boolean>(false);
+  const [selectedTrackingNumber, setSelectedTrackingNumber] = useState<string | null>(initialRoute.trackingNumber);
   const [appliedDiscount, setAppliedDiscount] = useState<{ code: string; amountMAD: number; description: string } | null>(null);
   const [selectedCityId, setSelectedCityId] = useState<string>('casa');
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
@@ -502,8 +627,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [freeShippingThresholdMAD]);
 
   useEffect(() => {
-    try { localStorage.setItem('lumiere_admin_account_v1', JSON.stringify(adminAccount)); } catch { /* ignore quota errors */ }
-  }, [adminAccount]);
+    try { localStorage.setItem('lumiere_admin_accounts_v1', JSON.stringify(adminAccounts)); } catch { /* ignore quota errors */ }
+  }, [adminAccounts]);
+
+  useEffect(() => {
+    try { localStorage.setItem('lumiere_admin_session_id_v1', currentAdminId); } catch { /* ignore quota errors */ }
+  }, [currentAdminId]);
+
+  useEffect(() => {
+    try { localStorage.setItem('lumiere_business_settings_v1', JSON.stringify(businessSettings)); } catch { /* ignore quota errors */ }
+  }, [businessSettings]);
 
   useEffect(() => {
     try {
@@ -514,6 +647,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     } catch { /* ignore storage errors */ }
   }, [isAdminAuthenticated]);
+
+  // Listen to browser Back/Forward hash navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseInitialRoute();
+      setActivePage(parsed.page);
+      if (parsed.productId) setSelectedProductId(parsed.productId);
+      setActiveCollectionCategory(parsed.category);
+      if (parsed.trackingNumber) setSelectedTrackingNumber(parsed.trackingNumber);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const appendLog = (actor: string, action: string, target: string, category: ActivityLog['category']) => {
     const now = new Date();
@@ -548,7 +694,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setActivePage(page);
     if (productId) setSelectedProductId(productId);
-    if (collectionCat !== undefined) setActiveCollectionCategory(collectionCat);
+    if (collectionCat !== undefined) {
+      setActiveCollectionCategory(collectionCat);
+    } else if (page !== 'boutique') {
+      setActiveCollectionCategory(null);
+    }
+    if (page !== 'boutique') {
+      setShopOnlyWishlist(false);
+    }
+    try {
+      const nextHash = buildHashForRoute(
+        page,
+        productId || selectedProductId,
+        collectionCat !== undefined ? collectionCat : page === 'boutique' ? activeCollectionCategory : null
+      );
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
+      }
+    } catch { /* ignore history errors */ }
   };
 
   const addToCart = (product: Product, variant?: ProductVariant, quantity: number = 1) => {
@@ -755,6 +918,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     setOrders(prev => [newOrder, ...prev]);
+    setSelectedTrackingNumber(trackingNumber);
     appendLog(customerData.fullName, 'Nouvelle commande validée', `${trackingNumber} · ${cartTotalMAD.toLocaleString('fr-FR')} MAD`, 'commande');
     clearCart();
     setAppliedDiscount(null);
@@ -913,14 +1077,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!normalized || !password) {
       return { success: false, message: 'Veuillez saisir votre e-mail et votre mot de passe.' };
     }
-    if (normalized !== adminAccount.email.trim().toLowerCase() || password !== adminAccount.password) {
+    const matched = adminAccounts.find(
+      (acc) => acc.email.trim().toLowerCase() === normalized && acc.password === password
+    );
+    if (!matched) {
       return { success: false, message: 'Identifiants administrateur incorrects.' };
     }
     const nowIso = new Date().toISOString();
-    setAdminAccount(prev => ({ ...prev, lastLoginAt: nowIso }));
+    setAdminAccounts((prev) =>
+      prev.map((acc) => (acc.id === matched.id ? { ...acc, lastLoginAt: nowIso } : acc))
+    );
+    setCurrentAdminId(matched.id);
     setIsAdminAuthenticated(true);
-    appendLog(adminAccount.fullName, 'Connexion à la Console Direction', adminAccount.email, 'systeme');
-    showToast(`Bienvenue, ${adminAccount.fullName}`);
+    appendLog(matched.fullName, 'Connexion à la Console Direction', matched.email, 'systeme');
+    showToast(`Bienvenue, ${matched.fullName}`);
     return { success: true, message: 'Connexion réussie.' };
   };
 
@@ -930,7 +1100,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast('Session administrateur verrouillée', 'info');
   };
 
-  const createAdminAccount = (payload: {
+  const addAdminAccount = (payload: {
     fullName: string;
     email: string;
     role: string;
@@ -940,26 +1110,48 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const cleanEmail = payload.email.trim().toLowerCase();
     const cleanRole = payload.role.trim() || 'Administrateur Maison';
     if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
-      return { success: false, message: 'Veuillez renseigner un nom et une adresse e-mail valide.' };
+      return { success: false, message: 'Veuillez renseigner un nom complet et une adresse e-mail valide.' };
+    }
+    if (adminAccounts.some((acc) => acc.email.trim().toLowerCase() === cleanEmail)) {
+      return { success: false, message: 'Un compte administrateur utilise déjà cette adresse e-mail.' };
     }
     if (payload.password.length < 6) {
       return { success: false, message: 'Le mot de passe doit contenir au moins 6 caractères.' };
     }
     const nowIso = new Date().toISOString();
     const nextAdmin: AdminAccount = {
-      id: `adm-${Date.now()}`,
+      id: `adm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       fullName: cleanName,
       email: cleanEmail,
       role: cleanRole,
       password: payload.password,
       createdAt: nowIso,
-      lastLoginAt: nowIso,
+      isPrimary: false,
     };
-    setAdminAccount(nextAdmin);
-    setIsAdminAuthenticated(true);
-    appendLog(cleanName, 'Nouveau compte administrateur créé', cleanEmail, 'systeme');
-    showToast(`Compte administrateur créé pour ${cleanName}`);
-    return { success: true, message: 'Compte créé et connecté.' };
+    setAdminAccounts((prev) => [...prev, nextAdmin]);
+    appendLog(adminAccount.fullName, 'Nouveau compte administrateur ajouté', cleanEmail, 'systeme');
+    showToast(`Compte administrateur ajouté pour ${cleanName}`);
+    return { success: true, message: 'Compte administrateur ajouté avec succès.' };
+  };
+
+  const removeAdminAccount = (id: string) => {
+    if (adminAccounts.length <= 1) {
+      return { success: false, message: 'Impossible de supprimer le dernier compte administrateur.' };
+    }
+    const target = adminAccounts.find((a) => a.id === id);
+    if (!target) {
+      return { success: false, message: 'Compte administrateur introuvable.' };
+    }
+    if (target.isPrimary) {
+      return { success: false, message: 'Le compte administrateur principal ne peut pas être supprimé.' };
+    }
+    if (target.id === adminAccount.id) {
+      return { success: false, message: 'Vous ne pouvez pas supprimer le compte actuellement connecté.' };
+    }
+    setAdminAccounts((prev) => prev.filter((a) => a.id !== id));
+    appendLog(adminAccount.fullName, 'Compte administrateur retiré', target.email, 'systeme');
+    showToast(`Compte ${target.fullName} supprimé`, 'info');
+    return { success: true, message: 'Compte supprimé.' };
   };
 
   const updateAdminProfile = (payload: {
@@ -973,12 +1165,25 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!cleanName || !cleanEmail || !cleanEmail.includes('@')) {
       return { success: false, message: 'Nom complet et e-mail valide requis.' };
     }
-    setAdminAccount(prev => ({
-      ...prev,
-      fullName: cleanName,
-      email: cleanEmail,
-      role: cleanRole,
-    }));
+    if (
+      adminAccounts.some(
+        (acc) => acc.id !== adminAccount.id && acc.email.trim().toLowerCase() === cleanEmail
+      )
+    ) {
+      return { success: false, message: 'Cette adresse e-mail est déjà utilisée par un autre compte admin.' };
+    }
+    setAdminAccounts((prev) =>
+      prev.map((acc) =>
+        acc.id === adminAccount.id
+          ? {
+              ...acc,
+              fullName: cleanName,
+              email: cleanEmail,
+              role: cleanRole,
+            }
+          : acc
+      )
+    );
     appendLog(cleanName, 'Profil administrateur mis à jour', cleanEmail, 'systeme');
     showToast('Profil administrateur enregistré');
     return { success: true, message: 'Profil mis à jour.' };
@@ -991,13 +1196,37 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (newPassword.length < 6) {
       return { success: false, message: 'Le nouveau mot de passe doit comporter au moins 6 caractères.' };
     }
-    setAdminAccount(prev => ({
-      ...prev,
-      password: newPassword,
-    }));
+    setAdminAccounts((prev) =>
+      prev.map((acc) =>
+        acc.id === adminAccount.id
+          ? {
+              ...acc,
+              password: newPassword,
+            }
+          : acc
+      )
+    );
     appendLog(adminAccount.fullName, 'Mot de passe administrateur modifié', adminAccount.email, 'systeme');
     showToast('Mot de passe administrateur mis à jour');
     return { success: true, message: 'Mot de passe modifié avec succès.' };
+  };
+
+  const updateBusinessSettings = (settings: BusinessSettings) => {
+    const digitsOnly = settings.whatsappNumber.replace(/[^0-9]/g, '');
+    if (!digitsOnly || digitsOnly.length < 8) {
+      return { success: false, message: 'Veuillez entrer un numéro WhatsApp valide avec indicatif (ex: 212661204080).' };
+    }
+    const clean: BusinessSettings = {
+      brandName: settings.brandName.trim() || DEFAULT_BUSINESS_SETTINGS.brandName,
+      whatsappNumber: digitsOnly,
+      displayPhone: settings.displayPhone.trim() || `+${digitsOnly}`,
+      contactEmail: settings.contactEmail.trim() || DEFAULT_BUSINESS_SETTINGS.contactEmail,
+      instagramHandle: settings.instagramHandle.trim() || DEFAULT_BUSINESS_SETTINGS.instagramHandle,
+    };
+    setBusinessSettings(clean);
+    appendLog(adminAccount.fullName, 'Coordonnées boutique & WhatsApp mises à jour', clean.displayPhone, 'systeme');
+    showToast('Paramètres boutique enregistrés');
+    return { success: true, message: 'Coordonnées mises à jour.' };
   };
 
   return (
@@ -1018,8 +1247,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isCartOpen,
         toasts,
         adminAccount,
+        adminAccounts,
         isAdminAuthenticated,
+        businessSettings,
+        shopSearchQuery,
+        shopOnlyWishlist,
+        selectedTrackingNumber,
         navigateTo,
+        setShopSearchQuery,
+        setShopOnlyWishlist,
+        setSelectedTrackingNumber,
         addToCart,
         removeFromCart,
         updateQuantity,
@@ -1046,9 +1283,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         removeToast,
         loginAdmin,
         logoutAdmin,
-        createAdminAccount,
+        addAdminAccount,
+        removeAdminAccount,
         updateAdminProfile,
         changeAdminPassword,
+        updateBusinessSettings,
         cartSubtotalMAD,
         cartShippingFeeMAD,
         cartDiscountMAD,

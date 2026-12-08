@@ -125,4 +125,14 @@ export interface AdminAccount {
   password: string;
   createdAt: string;
   lastLoginAt?: string;
+  isPrimary?: boolean;
 }
+
+export interface BusinessSettings {
+  brandName: string;
+  whatsappNumber: string;
+  displayPhone: string;
+  contactEmail: string;
+  instagramHandle: string;
+}
+

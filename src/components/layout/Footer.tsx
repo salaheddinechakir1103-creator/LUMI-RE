@@ -3,7 +3,7 @@ import { useStore } from '../../context/StoreContext';
 import { Check } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { navigateTo, showToast } = useStore();
+  const { navigateTo, showToast, businessSettings } = useStore();
   const [emailInput, setEmailInput] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -28,9 +28,10 @@ export const Footer: React.FC = () => {
             <p className="text-xs text-zinc-400 leading-relaxed max-w-sm font-light">
               Maison de haute joaillerie sculpturale et de bijoux d&apos;art en laiton doré 24 carats, façonnés à la main entre Marrakech, Dakar et Casablanca.
             </p>
-            <div className="text-[11px] font-mono text-zinc-500 space-y-0.5 pt-2">
-              <div>Salons Casablanca : 142 Bd d&apos;Anfa, Gauthier</div>
-              <div>Ateliers Marrakech : Hivernage &amp; Majorelle</div>
+            <div className="text-[11px] font-mono text-zinc-400 space-y-1 pt-2">
+              <div>Conciergerie : {businessSettings.displayPhone} · {businessSettings.contactEmail}</div>
+              <div className="text-zinc-500">Salons Casablanca : 142 Bd d&apos;Anfa, Gauthier</div>
+              <div className="text-zinc-500">Ateliers Marrakech : Hivernage &amp; Majorelle</div>
             </div>
           </div>
 
@@ -138,12 +139,12 @@ export const Footer: React.FC = () => {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-zinc-500 gap-3 sm:gap-4 text-center sm:text-left">
           <div>
-            © {new Date().getFullYear()} LUMIÈRE STORE SARL · Haute Joaillerie &amp; Orfèvrerie. Casablanca &amp; Marrakech.
+            © {new Date().getFullYear()} {businessSettings.brandName} · Haute Joaillerie &amp; Orfèvrerie. Casablanca &amp; Marrakech.
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-zinc-400">
             <span>Paiement à la livraison (Cash on Delivery)</span>
             <span className="hidden sm:inline">·</span>
-            <span>Édition Démonstration</span>
+            <span>{businessSettings.instagramHandle}</span>
           </div>
         </div>
       </div>

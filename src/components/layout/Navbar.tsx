@@ -7,9 +7,10 @@ export const Navbar: React.FC = () => {
     activePage, 
     navigateTo, 
     cartCount, 
-    cartSubtotalMAD, 
     wishlist, 
-    setIsCartOpen 
+    setIsCartOpen,
+    setShopSearchQuery,
+    setShopOnlyWishlist,
   } = useStore();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -18,10 +19,10 @@ export const Navbar: React.FC = () => {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      navigateTo('boutique');
-      setSearchOpen(false);
-    }
+    setShopSearchQuery(searchQuery.trim());
+    setShopOnlyWishlist(false);
+    navigateTo('boutique');
+    setSearchOpen(false);
   };
 
   return (
@@ -111,10 +112,13 @@ export const Navbar: React.FC = () => {
 
             {/* Wishlist */}
             <button
-              onClick={() => navigateTo('boutique')}
+              onClick={() => {
+                setShopOnlyWishlist(true);
+                navigateTo('boutique');
+              }}
               className="relative p-2.5 sm:p-2 min-w-[40px] min-h-[40px] flex items-center justify-center text-zinc-300 hover:text-white transition-colors cursor-pointer"
-              title="Favoris"
-              aria-label="Favoris"
+              title="Mes Favoris"
+              aria-label="Mes Favoris"
             >
               <Heart className="w-4 h-4" />
               {wishlist.length > 0 && (

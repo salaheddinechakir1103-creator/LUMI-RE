@@ -27,6 +27,8 @@ import {
   Play,
   SlidersHorizontal,
   User,
+  UserPlus,
+  ShieldCheck,
   Lock,
   LogOut
 } from 'lucide-react';
@@ -73,10 +75,15 @@ export const AdminPage: React.FC = () => {
     navigateTo,
     showToast,
     adminAccount,
+    adminAccounts,
     isAdminAuthenticated,
     logoutAdmin,
+    addAdminAccount,
+    removeAdminAccount,
     updateAdminProfile,
     changeAdminPassword,
+    businessSettings,
+    updateBusinessSettings,
   } = useStore();
 
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
@@ -128,11 +135,34 @@ export const AdminPage: React.FC = () => {
   const [confirmNewPasswordInput, setConfirmNewPasswordInput] = useState('');
   const [passwordFormError, setPasswordFormError] = useState<string | null>(null);
 
+  // Add new admin account form (internal console only)
+  const [addAdminName, setAddAdminName] = useState('');
+  const [addAdminRole, setAddAdminRole] = useState('Administrateur Maison');
+  const [addAdminEmail, setAddAdminEmail] = useState('');
+  const [addAdminPassword, setAddAdminPassword] = useState('');
+  const [addAdminConfirmPassword, setAddAdminConfirmPassword] = useState('');
+  const [addAdminError, setAddAdminError] = useState<string | null>(null);
+
   useEffect(() => {
     setAdminNameInput(adminAccount.fullName);
     setAdminEmailInput(adminAccount.email);
     setAdminRoleInput(adminAccount.role);
   }, [adminAccount]);
+
+  // Business / WhatsApp Settings
+  const [bizBrandInput, setBizBrandInput] = useState(businessSettings.brandName);
+  const [bizWhatsappInput, setBizWhatsappInput] = useState(businessSettings.whatsappNumber);
+  const [bizPhoneInput, setBizPhoneInput] = useState(businessSettings.displayPhone);
+  const [bizEmailInput, setBizEmailInput] = useState(businessSettings.contactEmail);
+  const [bizInstaInput, setBizInstaInput] = useState(businessSettings.instagramHandle);
+
+  useEffect(() => {
+    setBizBrandInput(businessSettings.brandName);
+    setBizWhatsappInput(businessSettings.whatsappNumber);
+    setBizPhoneInput(businessSettings.displayPhone);
+    setBizEmailInput(businessSettings.contactEmail);
+    setBizInstaInput(businessSettings.instagramHandle);
+  }, [businessSettings]);
 
   // ============================================
   // COMPUTED METRICS & AGGREGATIONS
@@ -1674,6 +1704,271 @@ export const AdminPage: React.FC = () => {
                   </button>
                 </div>
               </form>
+
+              {/* Authorized Admin Accounts & Add Admin Account */}
+              <div className="bg-[#121218] border border-white/10 p-6 space-y-5 font-mono text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-white font-sans text-base font-medium">
+                    <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />
+                    <span>Comptes Administrateurs Autorisés</span>
+                  </div>
+                  <span className="px-2.5 py-0.5 bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-[10px] uppercase tracking-wider">
+                    {adminAccounts.length} {adminAccounts.length > 1 ? 'Comptes' : 'Compte'}
+                  </span>
+                </div>
+
+                {/* Accounts List */}
+                <div className="space-y-2.5">
+                  {adminAccounts.map((acc) => {
+                    const isCurrent = acc.id === adminAccount.id;
+                    return (
+                      <div
+                        key={acc.id}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-black/40 border border-white/10"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-sans text-sm font-medium text-white truncate">
+                              {acc.fullName}
+                            </span>
+                            {acc.isPrimary && (
+                              <span className="px-2 py-0.5 bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37] text-[10px] uppercase tracking-wider">
+                                Principal
+                              </span>
+                            )}
+                            {isCurrent && (
+                              <span className="px-2 py-0.5 bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] uppercase tracking-wider">
+                                Actif
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-zinc-400 truncate">
+                            {acc.role} · <span className="text-zinc-300">{acc.email}</span>
+                          </div>
+                        </div>
+
+                        {!acc.isPrimary && !isCurrent && (
+                          <button
+                            type="button"
+                            onClick={() => removeAdminAccount(acc.id)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-950/30 hover:bg-red-900/50 border border-red-500/30 text-red-200 text-[11px] uppercase cursor-pointer self-start sm:self-auto shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Retirer</span>
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Add Admin Form */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setAddAdminError(null);
+                    if (addAdminPassword !== addAdminConfirmPassword) {
+                      setAddAdminError('Les mots de passe ne correspondent pas.');
+                      return;
+                    }
+                    const res = addAdminAccount({
+                      fullName: addAdminName,
+                      email: addAdminEmail,
+                      role: addAdminRole,
+                      password: addAdminPassword,
+                    });
+                    if (!res.success) {
+                      setAddAdminError(res.message);
+                      return;
+                    }
+                    setAddAdminName('');
+                    setAddAdminRole('Administrateur Maison');
+                    setAddAdminEmail('');
+                    setAddAdminPassword('');
+                    setAddAdminConfirmPassword('');
+                  }}
+                  className="pt-4 border-t border-white/10 space-y-4"
+                >
+                  <div className="flex items-center gap-2 text-zinc-200 font-sans text-sm font-medium">
+                    <UserPlus className="w-4 h-4 text-[#D4AF37]" />
+                    <span>Ajouter un Nouveau Compte Administrateur</span>
+                  </div>
+
+                  {addAdminError && (
+                    <div className="p-3 bg-red-950/40 border border-red-500/40 text-red-200 font-sans">
+                      {addAdminError}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                        Nom Complet
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={addAdminName}
+                        onChange={(e) => setAddAdminName(e.target.value)}
+                        placeholder="Ex: Nadia El Fassi"
+                        className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white font-sans focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                        Fonction / Rôle
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={addAdminRole}
+                        onChange={(e) => setAddAdminRole(e.target.value)}
+                        placeholder="Responsable Atelier"
+                        className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white font-sans focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                        Adresse E-mail de Connexion
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={addAdminEmail}
+                        onChange={(e) => setAddAdminEmail(e.target.value)}
+                        placeholder="atelier@lumiere.ma"
+                        className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                        Mot de Passe (min. 6 car.)
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={addAdminPassword}
+                        onChange={(e) => setAddAdminPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                        Confirmer le Mot de Passe
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={addAdminConfirmPassword}
+                        onChange={(e) => setAddAdminConfirmPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-[#D4AF37] hover:bg-[#AA820A] text-black font-semibold uppercase cursor-pointer"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>Ajouter le Compte Admin</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Business Contact & WhatsApp Settings */}
+              <div className="bg-[#121218] border border-white/10 p-6 space-y-4 font-mono text-xs">
+                <div className="flex items-center gap-2 text-white font-sans text-base font-medium">
+                  <MessageSquare className="w-4 h-4 text-[#D4AF37]" />
+                  <span>Coordonnées Boutique &amp; WhatsApp Business</span>
+                </div>
+                <p className="text-zinc-400 font-sans leading-relaxed">
+                  Configurez votre numéro WhatsApp officiel et vos coordonnées publiques utilisés sur les boutons de commande, suivi et conciergerie.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Nom de la Boutique
+                    </label>
+                    <input
+                      type="text"
+                      value={bizBrandInput}
+                      onChange={(e) => setBizBrandInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white font-sans focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      N° WhatsApp (sans +, ex: 212661204080)
+                    </label>
+                    <input
+                      type="text"
+                      value={bizWhatsappInput}
+                      onChange={(e) => setBizWhatsappInput(e.target.value)}
+                      placeholder="212661204080"
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Téléphone Affiché
+                    </label>
+                    <input
+                      type="text"
+                      value={bizPhoneInput}
+                      onChange={(e) => setBizPhoneInput(e.target.value)}
+                      placeholder="+212 6 61 20 40 80"
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      E-mail Conciergerie
+                    </label>
+                    <input
+                      type="email"
+                      value={bizEmailInput}
+                      onChange={(e) => setBizEmailInput(e.target.value)}
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] text-zinc-400 uppercase mb-1.5">
+                      Instagram Officiel
+                    </label>
+                    <input
+                      type="text"
+                      value={bizInstaInput}
+                      onChange={(e) => setBizInstaInput(e.target.value)}
+                      placeholder="@lumierestore.ma"
+                      className="w-full bg-black/50 border border-white/15 px-3 py-2 text-white focus:outline-none focus:border-[#D4AF37]"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateBusinessSettings({
+                        brandName: bizBrandInput,
+                        whatsappNumber: bizWhatsappInput,
+                        displayPhone: bizPhoneInput,
+                        contactEmail: bizEmailInput,
+                        instagramHandle: bizInstaInput,
+                      })
+                    }
+                    className="px-4 py-2 bg-[#D4AF37] hover:bg-[#AA820A] text-black font-semibold uppercase cursor-pointer"
+                  >
+                    Enregistrer les Coordonnées
+                  </button>
+                </div>
+              </div>
 
               {/* Free Shipping Threshold */}
               <div className="bg-[#121218] border border-white/10 p-6 space-y-4 font-mono text-xs">

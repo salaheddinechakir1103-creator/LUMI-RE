@@ -15,16 +15,40 @@ import {
 } from 'lucide-react';
 
 export const OrderTrackingPage: React.FC = () => {
-  const { orders, navigateTo } = useStore();
-  const [searchInput, setSearchInput] = useState('');
-  const [activeOrder, setActiveOrder] = useState<Order>(orders[0]);
+  const { orders, selectedTrackingNumber, businessSettings } = useStore();
+  const [searchInput, setSearchInput] = useState(selectedTrackingNumber || '');
+  const [searchNotFound, setSearchNotFound] = useState(false);
+  const [activeOrderId, setActiveOrderId] = useState<string>(() => {
+    if (selectedTrackingNumber) {
+      const matched = orders.find(o => o.trackingNumber.toUpperCase() === selectedTrackingNumber.toUpperCase());
+      if (matched) return matched.id;
+    }
+    return orders[0]?.id || '';
+  });
+
+  React.useEffect(() => {
+    if (selectedTrackingNumber) {
+      const matched = orders.find(o => o.trackingNumber.toUpperCase() === selectedTrackingNumber.toUpperCase());
+      if (matched) {
+        setActiveOrderId(matched.id);
+        setSearchInput(matched.trackingNumber);
+        setSearchNotFound(false);
+      }
+    }
+  }, [selectedTrackingNumber, orders]);
+
+  const activeOrder = orders.find(o => o.id === activeOrderId) || orders[0];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const query = searchInput.trim().toUpperCase();
+    if (!query) return;
     const found = orders.find(o => o.trackingNumber.toUpperCase() === query);
     if (found) {
-      setActiveOrder(found);
+      setActiveOrderId(found.id);
+      setSearchNotFound(false);
+    } else {
+      setSearchNotFound(true);
     }
   };
 
@@ -98,13 +122,22 @@ export const OrderTrackingPage: React.FC = () => {
             </button>
           </form>
 
-          {/* Quick Select Demo Orders */}
+          {searchNotFound && (
+            <div className="p-3 bg-red-950/40 border border-red-500/30 text-red-200 text-xs font-mono">
+              Aucune commande trouvée avec le numéro « {searchInput.trim().toUpperCase()} ». Vérifiez votre référence ou contactez notre Conciergerie.
+            </div>
+          )}
+
+          {/* Quick Select Recent Orders */}
           <div className="flex items-center gap-2 pt-2 text-xs font-mono text-zinc-400 flex-wrap">
-            <span className="text-zinc-500">Commandes récentes en démonstration :</span>
-            {orders.map((o) => (
+            <span className="text-zinc-500">Commandes récentes :</span>
+            {orders.slice(0, 6).map((o) => (
               <button
                 key={o.id}
-                onClick={() => setActiveOrder(o)}
+                onClick={() => {
+                  setActiveOrderId(o.id);
+                  setSearchNotFound(false);
+                }}
                 className={`px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
                   activeOrder?.id === o.id
                     ? 'border-[#D4AF37] text-[#D4AF37] bg-[#D4AF37]/10'
@@ -144,7 +177,7 @@ export const OrderTrackingPage: React.FC = () => {
               {/* Action buttons */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                 <a
-                  href={`https://wa.me/212600000000?text=${waText}`}
+                  href={`https://wa.me/${businessSettings.whatsappNumber}?text=${waText}`}
                   target="_blank"
                   rel="noreferrer"
                   className="px-4 py-2.5 sm:py-2 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 border border-emerald-500/30 text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"

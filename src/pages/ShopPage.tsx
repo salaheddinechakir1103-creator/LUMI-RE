@@ -4,19 +4,35 @@ import { ProductCard } from '../components/shop/ProductCard';
 import { Search, ArrowUpDown, X, Heart } from 'lucide-react';
 
 export const ShopPage: React.FC = () => {
-  const { products, wishlist, activeCollectionCategory } = useStore();
+  const {
+    products,
+    wishlist,
+    activeCollectionCategory,
+    shopSearchQuery,
+    setShopSearchQuery,
+    shopOnlyWishlist,
+    setShopOnlyWishlist,
+  } = useStore();
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(shopSearchQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>(activeCollectionCategory || 'all');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'rating' | 'newest'>('featured');
   const [maxPrice, setMaxPrice] = useState<number>(10000);
   const [onlyInStock, setOnlyInStock] = useState<boolean>(false);
-  const [onlyWishlist, setOnlyWishlist] = useState<boolean>(false);
+  const [onlyWishlist, setOnlyWishlist] = useState<boolean>(shopOnlyWishlist);
   const [gridCols, setGridCols] = useState<3 | 4>(4);
 
   useEffect(() => {
     setSelectedCategory(activeCollectionCategory || 'all');
   }, [activeCollectionCategory]);
+
+  useEffect(() => {
+    setSearchQuery(shopSearchQuery);
+  }, [shopSearchQuery]);
+
+  useEffect(() => {
+    setOnlyWishlist(shopOnlyWishlist);
+  }, [shopOnlyWishlist]);
 
   const categories: { id: string; label: string }[] = [
     { id: 'all', label: 'Tous les Bijoux' },
@@ -68,11 +84,13 @@ export const ShopPage: React.FC = () => {
 
   const resetFilters = () => {
     setSearchQuery('');
+    setShopSearchQuery('');
     setSelectedCategory('all');
     setSortBy('featured');
     setMaxPrice(10000);
     setOnlyInStock(false);
     setOnlyWishlist(false);
+    setShopOnlyWishlist(false);
   };
 
   return (

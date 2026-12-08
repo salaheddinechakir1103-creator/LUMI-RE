@@ -29,7 +29,24 @@ export const CinematicHeroExperience: React.FC = () => {
   const [isMuted, setIsMuted] = useState(true);
   const [currentSceneIndex, setCurrentSceneIndex] = useState(0);
   const [progress, setProgress] = useState(35);
-  const [videoHasError, setVideoHasError] = useState(false);
+  const [videoHasError, setVideoHasError] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/videos/hero.mp4', { method: 'HEAD' })
+      .then((res) => {
+        const ct = res.headers.get('content-type') || '';
+        if (active && res.ok && ct.startsWith('video/')) {
+          setVideoHasError(false);
+        }
+      })
+      .catch(() => {
+        // Keep editorial 4K Ken Burns scenes active when hero.mp4 is not uploaded
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 export const ContactPage: React.FC = () => {
-  const { showToast } = useStore();
+  const { showToast, businessSettings } = useStore();
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -107,7 +107,7 @@ export const ContactPage: React.FC = () => {
             </p>
 
             <a
-              href="https://wa.me/212600000000?text=Bonjour,%20je%20souhaite%20un%20conseil%20privilégié%20avec%20la%20Conciergerie%20Lumière"
+              href={`https://wa.me/${businessSettings.whatsappNumber}?text=Bonjour,%20je%20souhaite%20un%20conseil%20privil%C3%A9gi%C3%A9%20avec%20la%20Conciergerie%20Lumi%C3%A8re`}
               target="_blank"
               rel="noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-4 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-200 border border-emerald-500/30 text-xs uppercase tracking-widest font-semibold transition-colors"
@@ -118,8 +118,16 @@ export const ContactPage: React.FC = () => {
 
             <div className="pt-4 border-t border-white/5 space-y-2 text-xs font-mono text-zinc-400">
               <div className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <span>{businessSettings.displayPhone}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <span>{businessSettings.contactEmail}</span>
+              </div>
+              <div className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
-                <span>Délai de réponse moyen : Moins de 15 minutes</span>
+                <span>Réponse moyenne : Moins de 15 minutes</span>
               </div>
               <div className="flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />

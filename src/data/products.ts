@@ -36,7 +36,7 @@ export const INITIAL_PRODUCTS: Product[] = [
       origin: 'Atelier Lumière · Casablanca & Dakar',
       composition: 'Laiton noble doré à l’or fin 24 carats (3 microns), cauris sélectionnés.',
       dimensions: 'Diamètre intérieur 13,5 cm · Médaillon 6,5 cm · Poids 68 g',
-      careInstructions: 'Essuyer délicatement avec la chamoisine fournie. Éviter tout contact direct avec le parfum.',
+      careInstructions: 'Essuyer délicatement avec la chamoisine fournie. Éviter l’humidité prolongée et les produits cosmétiques.',
     },
     variants: [
       { id: 'v-or24k', name: 'Or Jaune 24K Satiné', type: 'finish', value: 'Or 24K' },

@@ -26,7 +26,8 @@ export const CheckoutPage: React.FC = () => {
     selectedCityId,
     setSelectedCityId,
     placeOrder,
-    navigateTo 
+    navigateTo,
+    businessSettings,
   } = useStore();
 
   const [formData, setFormData] = useState({
@@ -131,9 +132,9 @@ export const CheckoutPage: React.FC = () => {
             Le coursier vous contactera par téléphone pour convenir de l'heure exacte de livraison.
           </p>
 
-          <div className="p-4 bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 text-left space-y-1">
-            <p className="font-semibold uppercase tracking-wider">Mode Démonstration :</p>
-            <p>Paiement Cash on Delivery (Paiement à la livraison) simulé avec succès. Aucun débit bancaire réel.</p>
+          <div className="p-4 bg-emerald-950/25 border border-emerald-500/25 text-xs text-emerald-200 text-left space-y-1">
+            <p className="font-semibold uppercase tracking-wider">Paiement à la Livraison Confirmé :</p>
+            <p>Votre règlement en espèces s&apos;effectuera uniquement lors de la remise en main propre et inspection de l&apos;écrin.</p>
           </div>
 
           {/* Action CTAs */}
@@ -142,16 +143,16 @@ export const CheckoutPage: React.FC = () => {
               onClick={() => navigateTo('suivi')}
               className="w-full sm:w-auto px-7 py-3.5 bg-[#D4AF37] hover:bg-[#AA820A] text-black text-xs uppercase tracking-widest font-bold transition-colors cursor-pointer"
             >
-              Suivre l'Acheminement en Direct
+              Suivre l&apos;Acheminement en Direct
             </button>
 
             <a
-              href={`https://wa.me/212600000000?text=${waText}`}
+              href={`https://wa.me/${businessSettings.whatsappNumber}?text=${waText}`}
               target="_blank"
               rel="noreferrer"
               className="w-full sm:w-auto px-6 py-3.5 bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-200 border border-emerald-500/30 text-xs uppercase tracking-widest font-semibold transition-colors flex items-center justify-center gap-2"
             >
-              <span>Envoyer sur WhatsApp</span>
+              <span>Confirmer sur WhatsApp</span>
             </a>
           </div>
 
@@ -209,12 +210,12 @@ export const CheckoutPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Demo Notice Banner */}
-        <div className="mb-6 sm:mb-8 p-4 bg-amber-950/20 border border-amber-500/30 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-xs text-amber-200/90 leading-relaxed font-sans">
-            <strong className="text-amber-300 uppercase tracking-wide block mb-0.5">Démonstration E-Commerce Luxe & Cash on Delivery</strong>
-            Cette plateforme est un démonstrateur d'exception. Le règlement s'effectue selon le mode Cash on Delivery (Paiement en espèces lors de la remise en main propre). Aucune coordonnée bancaire réelle n'est sollicitée.
+        {/* Cash on Delivery Guarantee Banner */}
+        <div className="mb-6 sm:mb-8 p-4 bg-[#121218] border border-[#D4AF37]/30 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
+          <div className="text-xs text-zinc-300 leading-relaxed font-sans">
+            <strong className="text-[#D4AF37] uppercase tracking-wide block mb-0.5">Livraison Sécurisée &amp; Paiement à Réception (Cash on Delivery)</strong>
+            Aucune carte bancaire requise en ligne. Vous réglez votre commande directement en espèces au coursier après vérification de votre coffret cacheté.
           </div>
         </div>
 
