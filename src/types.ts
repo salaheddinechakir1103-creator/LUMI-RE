@@ -1,9 +1,9 @@
-export type ProductCategory = 
-  | 'parfumerie' 
-  | 'maroquinerie' 
-  | 'horlogerie' 
-  | 'couture' 
-  | 'maison';
+export type ProductCategory =
+  | 'boucles'
+  | 'colliers'
+  | 'bracelets'
+  | 'bagues'
+  | 'parures';
 
 export interface ProductVariant {
   id: string;
@@ -45,7 +45,7 @@ export interface Product {
   isFeatured?: boolean;
   isNew?: boolean;
   has3DModel?: boolean;
-  modelType?: 'perfume' | 'bottle' | 'leather';
+  modelType?: 'jewelry' | 'torque' | 'earring';
   tags: string[];
 }
 
@@ -104,4 +104,16 @@ export interface DiscountCode {
   fixedMAD?: number;
   minSpendMAD: number;
   description: string;
+  active?: boolean;
+  usageCount?: number;
 }
+
+export interface ActivityLog {
+  id: string;
+  timestamp: string;
+  actor: string;
+  action: string;
+  target: string;
+  category: 'commande' | 'catalogue' | 'promotion' | 'systeme';
+}
+

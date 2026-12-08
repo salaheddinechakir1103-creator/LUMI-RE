@@ -11,17 +11,16 @@ export const StoryboardModal: React.FC<StoryboardModalProps> = ({ isOpen, onClos
 
   if (!isOpen) return null;
 
-  const masterPrompt = `Commercial ultra-luxe 8K photoréaliste pour le parfum « ÉLIXIR DE LUMIÈRE » de la Maison Lumière.
+  const masterPrompt = `Commercial ultra-luxe 8K photoréaliste pour la collection « SCULPTURES D'OR & CAURIS » de la Maison Lumière.
 Format : 16:9 4K UHD, 60fps, Seamless Loop.
 Rendu : Cinema 4D Octane / Unreal Engine 5.4 Lumen / Runway Gen-3 Alpha.
 
-Plan d'ouverture en macro extrême sur un flacon géométrique en cristal épais facetté, posé sur un socle de pierre de travertin brut au cœur d'une galerie d'arcades ocre au soleil couchant. La lumière rasante traverse le jus ambré d'or liquide, projetant des caustiques cristallines spectaculaires sur la pierre.
+Plan d'ouverture en macro extrême sur le COLLIER TORQUE SOUVERAINE D'OR posé sur un buste de velours rouge rubis profond, éclairé par une lumière dorée rasante de fin d'après-midi.
+La caméra glisse le long de l'arc rigide en laiton plaqué or 24 carats jusqu'au médaillon Afrique martelé au marteau d'orfèvre, révélant la texture organique du métal et l'éclat nacré du véritable coquillage cauri serti en son cœur.
 
-Mouvement de caméra : Dolly avant lent combiné à un travelling circulaire à 24mm anamorphique.
-La caméra s'élève avec fluidité vers le bouchon octogonal en laiton massif brossé champagne, révélant la gravure au laser « LUMIÈRE PARIS ».
-En arrière-plan, un voile de soie champagne ondule au gré d'une brise saharienne feutrée.
-Une micro-brume de parfum se vaporise dans les airs au ralenti (120fps), chaque micro-gouttelette scintillant comme une constellation d'or dans le rayon de lumière volumétrique.
-Étalonnage : Tons chauds impériaux, noirs profonds, contraste velouté, grain pellicule 35mm argentique délicat.`;
+Mouvement de caméra : Travelling circulaire fluide à 50mm anamorphique.
+Plan suivant sur la Manchette Spirale Terre Mère portée au soleil face aux vagues turquoise, puis sur le bijou d'oreille Rayons Solaires captant des éclats de lumière ambrée au ralenti (120fps).
+Étalonnage : Or solaire impérial, velours profond, peau lumineuse, contraste cinématographique, grain pellicule 35mm délicat.`;
 
   const copyPrompt = () => {
     navigator.clipboard.writeText(masterPrompt);
@@ -32,52 +31,37 @@ Une micro-brume de parfum se vaporise dans les airs au ralenti (120fps), chaque 
   const storyboardShots = [
     {
       shot: 'Plan 01',
-      title: 'Macro Caustiques & Cristal (00:00 - 00:03)',
+      title: 'Torque Souveraine & Velours Rubis (00:00 - 00:04)',
       lens: 'Arri Master Macro 100mm f/2.0',
-      description: 'Lumière rasante traversant les biseaux du verre cristal. Les rayons dorés illuminent le cœur ambré du parfum qui tourbillonne lentement.',
-      lighting: 'Soleil couchant direct + panneau de diffusion soyeux à 45°'
+      description: 'Lumière rasante caressant les courbes du torque rigide en or 24 carats et les reliefs martelés du médaillon Afrique central.',
+      lighting: 'Soleil couchant direct + réflecteur doré à 45°',
     },
     {
       shot: 'Plan 02',
-      title: 'Élévation & Bouchon Laiton Brossé (00:03 - 00:06)',
-      lens: 'Anamorphic 50mm T1.9',
-      description: 'Travelling ascendant sur le col moleté et le bouchon octogonal lourd. Les reflets métalliques brossés glissent avec une précision de haute joaillerie.',
-      lighting: 'Rim light froide 5600K créant un liséré d’argent en contre-jour'
+      title: 'Manchette Spirale Terre Mère (00:04 - 00:08)',
+      lens: 'Cooke Anamorphic 50mm T1.9',
+      description: 'En extérieur bord de mer : la double spirale dorée et ses deux cauris sculptés scintillent devant l’écume turquoise de l’océan.',
+      lighting: 'Lumière naturelle zénithale adoucie par diffuseur soyeux',
     },
     {
       shot: 'Plan 03',
-      title: 'Vaporisation Céleste & Particules (00:06 - 00:09)',
-      lens: 'Cooke Anamorphic /i 65mm',
-      description: 'Ralenti 120 fps. Le diffuseur libère une nuée de micro-gouttelettes dorées flottant en apesanteur dans un rai de lumière volumétrique.',
-      lighting: 'Spot découpe focalisé à 8000 lumens avec fumée d’ambiance invisible'
+      title: 'Horizons & Œil de Tigre (00:08 - 00:12)',
+      lens: 'Leica Summilux-C 35mm',
+      description: 'Gros plan sur les boucles suspendues : la pierre d’Œil de Tigre s’illumine au cœur de l’anneau doré à chaque mouvement de nuque.',
+      lighting: 'Rim light chaude 3200K créant un halo doré sur le profil',
     },
     {
       shot: 'Plan 04',
-      title: 'L’Égérie & Le Drapé de Soie (00:09 - 00:12)',
-      lens: 'Leica Summilux-C 35mm',
-      description: 'Silhouette couture vêtue d’une robe en soie champagne traversant les arches de pierre calcaire, le regard tourné vers l’horizon.',
-      lighting: 'Lumière naturelle filtrée par des claustras monumentaux'
-    },
-    {
-      shot: 'Plan 05',
-      title: 'Composition Héroïque & Sceau (00:12 - 00:15)',
+      title: 'Rayons Solaires & Ondes d’Or (00:12 - 00:16)',
       lens: 'Arri Signature Prime 40mm',
-      description: 'Le flacon en lévitation subtile au centre du cadre, entouré d’un éclat crépusculaire. Le sceau d’or « LUMIÈRE » s’illumine délicatement.',
-      lighting: 'Key light 3200K chaude + Fill light zénithale'
+      description: 'Les tiges radiales du bijou d’oreille solaire projettent de subtiles étincelles ambrées avant un fondu fluide vers le premier plan.',
+      lighting: 'Key light sculpturale + poussières d’or en suspension',
     },
-    {
-      shot: 'Plan 06',
-      title: 'Transition Loop Parfaite (00:15 - 00:16)',
-      lens: 'Arri Master Macro 100mm',
-      description: 'Focalisation douce revenant sur les caustiques du cristal pour raccorder de façon invisible avec la première image.',
-      lighting: 'Raccord colorimétrique au pixel près pour boucle infinie'
-    }
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md overflow-y-auto">
       <div className="relative w-full max-w-4xl bg-[#121218] border border-white/15 p-6 md:p-8 shadow-2xl my-8">
-        {/* Header */}
         <div className="flex items-start justify-between border-b border-white/10 pb-5 mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37]">
@@ -85,10 +69,10 @@ Une micro-brume de parfum se vaporise dans les airs au ralenti (120fps), chaque 
             </div>
             <div>
               <span className="text-[10px] uppercase font-mono tracking-widest text-[#D4AF37]">
-                Dossier de Production Audiovisuelle
+                Dossier de Production Joaillière
               </span>
               <h3 className="text-2xl font-editorial text-white">
-                Fiche Technique du Film Cinématique 3D
+                Fiche Technique du Film Cinématique 4K
               </h3>
             </div>
           </div>
@@ -100,7 +84,6 @@ Une micro-brume de parfum se vaporise dans les airs au ralenti (120fps), chaque 
           </button>
         </div>
 
-        {/* Video Asset Slot Status */}
         <div className="mb-6 p-4 bg-black/50 border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Video className="w-5 h-5 text-[#D4AF37] shrink-0" />
@@ -118,7 +101,6 @@ Une micro-brume de parfum se vaporise dans les airs au ralenti (120fps), chaque 
           </span>
         </div>
 
-        {/* Master Prompt Section */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs uppercase font-mono tracking-wider text-zinc-400 flex items-center gap-1.5">
@@ -147,7 +129,6 @@ Une micro-brume de parfum se vaporise dans les airs au ralenti (120fps), chaque 
           </pre>
         </div>
 
-        {/* Shot by Shot Storyboard */}
         <div>
           <h4 className="text-sm uppercase font-mono tracking-wider text-zinc-300 mb-4 flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#D4AF37]" />
@@ -171,7 +152,6 @@ Une micro-brume de parfum se vaporise dans les airs au ralenti (120fps), chaque 
           </div>
         </div>
 
-        {/* Footer */}
         <div className="mt-8 pt-4 border-t border-white/10 flex justify-end">
           <button
             onClick={onClose}

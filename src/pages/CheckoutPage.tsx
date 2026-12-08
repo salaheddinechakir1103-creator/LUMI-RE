@@ -107,8 +107,8 @@ export const CheckoutPage: React.FC = () => {
     );
 
     return (
-      <div className="w-full bg-[#0D0D11] min-h-screen py-16 px-6 text-zinc-100">
-        <div className="max-w-2xl mx-auto bg-[#121218] border border-[#D4AF37]/40 p-8 md:p-12 shadow-2xl text-center space-y-6">
+      <div className="w-full bg-[#0D0D11] min-h-screen py-10 sm:py-16 px-4 sm:px-6 text-zinc-100">
+        <div className="max-w-2xl mx-auto bg-[#121218] border border-[#D4AF37]/40 p-5 sm:p-8 md:p-12 shadow-2xl text-center space-y-6">
           <div className="w-16 h-16 bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -190,11 +190,11 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <div className="w-full bg-[#0D0D11] min-h-screen py-12 px-6 text-zinc-100">
+    <div className="w-full bg-[#0D0D11] min-h-screen py-8 sm:py-12 px-4 sm:px-6 text-zinc-100">
       <div className="max-w-7xl mx-auto">
         
         {/* Breadcrumb */}
-        <div className="flex items-center justify-between pb-6 mb-8 border-b border-white/10 text-xs font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-5 sm:pb-6 mb-6 sm:mb-8 border-b border-white/10 text-xs font-mono">
           <button
             onClick={() => navigateTo('boutique')}
             className="flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors cursor-pointer"
@@ -204,12 +204,13 @@ export const CheckoutPage: React.FC = () => {
           </button>
           <div className="flex items-center gap-2 text-zinc-400">
             <Lock className="w-3.5 h-3.5 text-[#D4AF37]" />
-            <span>Protocole de Commande Sécurisé</span>
+            <span className="hidden sm:inline">Protocole de Commande Sécurisé</span>
+            <span className="sm:hidden">Commande Sécurisée</span>
           </div>
         </div>
 
         {/* Demo Notice Banner */}
-        <div className="mb-8 p-4 bg-amber-950/20 border border-amber-500/30 flex items-start gap-3">
+        <div className="mb-6 sm:mb-8 p-4 bg-amber-950/20 border border-amber-500/30 flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
           <div className="text-xs text-amber-200/90 leading-relaxed font-sans">
             <strong className="text-amber-300 uppercase tracking-wide block mb-0.5">Démonstration E-Commerce Luxe & Cash on Delivery</strong>
@@ -217,13 +218,13 @@ export const CheckoutPage: React.FC = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10">
           
           {/* Left Form: Delivery & Contact Information (7 cols) */}
-          <div className="lg:col-span-7 space-y-8">
+          <div className="lg:col-span-7 space-y-6 sm:space-y-8">
             
             {/* Step 1: Contact Info */}
-            <div className="bg-[#121218] border border-white/10 p-6 space-y-4">
+            <div className="bg-[#121218] border border-white/10 p-4 sm:p-6 space-y-4">
               <span className="text-[10px] uppercase font-mono tracking-widest text-[#D4AF37] block">
                 01. Coordonnées du Destinataire
               </span>
@@ -280,7 +281,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Step 2: Shipping Destination in Morocco */}
-            <div className="bg-[#121218] border border-white/10 p-6 space-y-4">
+            <div className="bg-[#121218] border border-white/10 p-4 sm:p-6 space-y-4">
               <span className="text-[10px] uppercase font-mono tracking-widest text-[#D4AF37] block">
                 02. Lieu d'Expédition au Maroc
               </span>
@@ -337,7 +338,7 @@ export const CheckoutPage: React.FC = () => {
             </div>
 
             {/* Step 3: Payment Method Selection */}
-            <div className="bg-[#121218] border border-white/10 p-6 space-y-4">
+            <div className="bg-[#121218] border border-white/10 p-4 sm:p-6 space-y-4">
               <span className="text-[10px] uppercase font-mono tracking-widest text-[#D4AF37] block">
                 03. Modalité de Règlement
               </span>
@@ -362,7 +363,7 @@ export const CheckoutPage: React.FC = () => {
 
           {/* Right Column: Order Summary & Confirmation CTA (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-[#121218] border border-white/10 p-6 space-y-6 lg:sticky lg:top-28">
+            <div className="bg-[#121218] border border-white/10 p-4 sm:p-6 space-y-6 lg:sticky lg:top-28">
               <div className="border-b border-white/10 pb-4">
                 <h3 className="text-lg font-editorial text-white">
                   Récapitulatif de Commande ({cart.length})
@@ -422,10 +423,10 @@ export const CheckoutPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 bg-[#D4AF37] hover:bg-[#AA820A] text-black text-xs font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#D4AF37]/15 disabled:opacity-50"
+                className="w-full py-4 px-4 bg-[#D4AF37] hover:bg-[#AA820A] text-black text-xs font-bold uppercase tracking-wider sm:tracking-widest transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[#D4AF37]/15 disabled:opacity-50"
               >
-                <span>{isSubmitting ? 'Validation de la Commande...' : 'Confirmer la Commande · Paiement à la Livraison'}</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{isSubmitting ? 'Validation...' : 'Confirmer · Paiement à la Livraison'}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
 
               <div className="text-center text-[11px] text-zinc-500 font-mono">

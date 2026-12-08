@@ -48,13 +48,15 @@ const AppContent: React.FC = () => {
     }
   };
 
+  const isAdminWorkspace = activePage === 'admin';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#0D0D11] text-zinc-100 selection:bg-[#D4AF37]/30 selection:text-[#FFF8E7]">
-      <Navbar />
+    <div className="min-h-screen flex flex-col bg-[#0D0D11] text-zinc-100 selection:bg-[#D4AF37]/30 selection:text-[#FFF8E7] overflow-x-clip">
+      {!isAdminWorkspace && <Navbar />}
       <main className="flex-1">
         {renderCurrentPage()}
       </main>
-      <Footer />
+      {!isAdminWorkspace && <Footer />}
       <CartDrawer />
       <ToastContainer />
     </div>

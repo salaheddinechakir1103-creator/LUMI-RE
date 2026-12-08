@@ -30,19 +30,19 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#0D0D11] min-h-screen py-16 px-6 text-zinc-100">
-      <div className="max-w-6xl mx-auto space-y-16">
+    <div className="w-full bg-[#0D0D11] min-h-screen py-10 sm:py-16 px-4 sm:px-6 text-zinc-100">
+      <div className="max-w-6xl mx-auto space-y-10 sm:space-y-16">
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3">
-          <span className="text-[11px] uppercase tracking-[0.35em] text-[#D4AF37] font-mono block">
+          <span className="text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.35em] text-[#D4AF37] font-mono block">
             Service Privilège 7j/7
           </span>
-          <h1 className="text-4xl md:text-5xl font-editorial font-light text-white">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-editorial font-light text-white">
             La Conciergerie Privée
           </h1>
           <p className="text-sm text-zinc-400 font-light leading-relaxed font-sans">
-            Nos maîtres de maison sont à votre entière disposition pour une commande spéciale, une gravure personnalisée ou pour convenir d'un rendez-vous privé dans nos salons.
+            Nos maîtres de maison sont à votre entière disposition pour une commande spéciale, une gravure personnalisée ou pour convenir d&apos;un rendez-vous privé dans nos salons.
           </p>
         </div>
 
@@ -92,10 +92,10 @@ export const ContactPage: React.FC = () => {
         </div>
 
         {/* Form and WhatsApp Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 bg-[#121218] border border-white/10 p-8 md:p-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 bg-[#121218] border border-white/10 p-5 sm:p-8 md:p-12">
           
           {/* Left Column: Direct WhatsApp Connection */}
-          <div className="lg:col-span-5 space-y-6 lg:border-r lg:border-white/10 lg:pr-10">
+          <div className="lg:col-span-5 space-y-5 sm:space-y-6 lg:border-r lg:border-white/10 lg:pr-10">
             <span className="text-[10px] uppercase font-mono tracking-widest text-[#D4AF37] block">
               Canal Instantané
             </span>
@@ -103,14 +103,14 @@ export const ContactPage: React.FC = () => {
               Échangez en Direct avec un Conseiller
             </h2>
             <p className="text-xs md:text-sm text-zinc-400 font-light leading-relaxed">
-              Pour une réponse immédiate, l'organisation d'une livraison express personnalisée le jour même à Casablanca ou un conseil olfactif confidentiel.
+              Pour une réponse immédiate, l&apos;organisation d&apos;une livraison express personnalisée le jour même à Casablanca ou un conseil joaillier confidentiel.
             </p>
 
             <a
               href="https://wa.me/212600000000?text=Bonjour,%20je%20souhaite%20un%20conseil%20privilégié%20avec%20la%20Conciergerie%20Lumière"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-3 px-6 py-4 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-200 border border-emerald-500/30 text-xs uppercase tracking-widest font-semibold transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-4 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-200 border border-emerald-500/30 text-xs uppercase tracking-widest font-semibold transition-colors"
             >
               <MessageSquare className="w-4 h-4 text-emerald-400" />
               <span>Ouvrir WhatsApp Concierge</span>
@@ -188,8 +188,8 @@ export const ContactPage: React.FC = () => {
                     >
                       <option value="commande_speciale">Pièce sur-mesure ou Édition Spéciale</option>
                       <option value="rdv_salon">Rendez-vous privé en salon</option>
-                      <option value="gravure">Gravure personnalisée de flacon</option>
-                      <option value="mariage">Cadeaux de prestige & Cérémonies</option>
+                      <option value="gravure">Gravure personnalisée de médaillon</option>
+                      <option value="mariage">Cadeaux de prestige &amp; Cérémonies</option>
                     </select>
                   </div>
                   <div>
@@ -220,7 +220,7 @@ export const ContactPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-7 py-3 bg-[#D4AF37] hover:bg-[#AA820A] text-black text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer flex items-center gap-2"
+                  className="w-full sm:w-auto px-7 py-3 bg-[#D4AF37] hover:bg-[#AA820A] text-black text-xs font-bold uppercase tracking-widest transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Transmettre ma Demande Privée</span>

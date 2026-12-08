@@ -1,58 +1,59 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Sparkles, RotateCw, Eye, Maximize2, Droplets, Check } from 'lucide-react';
+import { RotateCw, Sparkles } from 'lucide-react';
+import { JEWELRY_IMAGES } from '../../data/products';
 
 interface FinishOption {
   id: string;
   name: string;
-  liquidColor: number;
-  capColor: number;
+  metalColor: number;
+  gemColor: number;
+  swatchHex: string;
   label: string;
 }
 
 const FINISH_OPTIONS: FinishOption[] = [
-  { id: 'solaris', name: 'Or Solaire', liquidColor: 0xEEA734, capColor: 0xD4AF37, label: 'Ambré Solaire' },
-  { id: 'nocturne', name: 'Ambre Noir', liquidColor: 0x6E3514, capColor: 0x2A2A33, label: 'Ruthenium Sombre' },
-  { id: 'rose', name: 'Rose Crépuscule', liquidColor: 0xC4536A, capColor: 0xE8A598, label: 'Or Rose Floral' },
-  { id: 'emeraude', name: 'Émeraude Royale', liquidColor: 0x1B5E43, capColor: 0xC5A059, label: 'Vert Impérial' },
+  { id: 'or24k', name: 'Or 24k Solaire', metalColor: 0xD4AF37, gemColor: 0x8B5A2B, swatchHex: '#D4AF37', label: 'Plaqué Or 24 Carats' },
+  { id: 'orRose', name: 'Or Rose Impérial', metalColor: 0xE2A48D, gemColor: 0x6E2E3A, swatchHex: '#E2A48D', label: 'Vermeil Rose' },
+  { id: 'laiton', name: 'Laiton Patiné', metalColor: 0xB89140, gemColor: 0x4A3728, swatchHex: '#B89140', label: 'Laiton Martelé' },
+  { id: 'argent', name: 'Argent Rhodié', metalColor: 0xD9DDE4, gemColor: 0x1F2937, swatchHex: '#D9DDE4', label: 'Argent Massif 925' },
 ];
 
 export const Hero3DPerfume: React.FC<{
   onAddToCart?: () => void;
   onExploreCollection?: () => void;
-}> = ({ onAddToCart, onExploreCollection }) => {
+}> = () => {
   const mountRef = useRef<HTMLDivElement>(null);
   const [selectedFinish, setSelectedFinish] = useState<FinishOption>(FINISH_OPTIONS[0]);
   const [isRotating, setIsRotating] = useState<boolean>(true);
   const [isDockOpen, setIsDockOpen] = useState<boolean>(true);
-  const [activePreset, setActivePreset] = useState<'front' | 'threeQuarter' | 'topCap' | 'macro'>('threeQuarter');
-  const [isSpraying, setIsSpraying] = useState<boolean>(false);
+  const [activePreset, setActivePreset] = useState<'front' | 'threeQuarter' | 'medallion' | 'macro'>('threeQuarter');
+  const [isShimmering, setIsShimmering] = useState<boolean>(false);
   const [webglSupported, setWebglSupported] = useState<boolean>(true);
 
-  // References to dynamic 3D elements
-  const sceneRef = useRef<THREE.Scene | null>(null);
-  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const bottleGroupRef = useRef<THREE.Group | null>(null);
-  const liquidMeshRef = useRef<THREE.Mesh | null>(null);
-  const capMeshRef = useRef<THREE.Mesh | null>(null);
-  const collarMeshRef = useRef<THREE.Mesh | null>(null);
+  const isRotatingRef = useRef<boolean>(true);
+  isRotatingRef.current = isRotating;
+
+  // Dynamic material & particle refs
+  const metalMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const hammeredMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+  const gemMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
   const particlesRef = useRef<THREE.Points | null>(null);
   const particleVelocitiesRef = useRef<Float32Array | null>(null);
 
-  // Interaction tracking
+  // Camera & rotation state
   const mousePos = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const isDragging = useRef(false);
   const previousMousePosition = useRef({ x: 0, y: 0 });
-  const targetRotation = useRef({ x: 0, y: -0.35 });
-  const currentRotation = useRef({ x: 0, y: -0.35 });
-  const cameraTargetPos = useRef(new THREE.Vector3(0, 0.4, 4.2));
+  const targetRotation = useRef({ x: 0.08, y: -0.35 });
+  const currentRotation = useRef({ x: 0.08, y: -0.35 });
+  const cameraTargetPos = useRef(new THREE.Vector3(0, 0.55, 4.3));
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    // Detect software WebGL
     const isSoftwareGl = (() => {
       try {
         const gl = document.createElement('canvas').getContext('webgl2');
@@ -67,7 +68,6 @@ export const Hero3DPerfume: React.FC<{
       }
     })();
 
-    // Initialize Renderer
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -90,292 +90,351 @@ export const Hero3DPerfume: React.FC<{
     renderer.toneMappingExposure = 1.25;
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
     container.appendChild(renderer.domElement);
 
-    // Scene & Camera
     const scene = new THREE.Scene();
-    sceneRef.current = scene;
+    scene.fog = new THREE.FogExp2(0x0d0d11, 0.04);
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0.4, 4.2);
-    cameraRef.current = camera;
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    camera.position.set(0, 0.55, 4.3);
 
     // Studio Environment Reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     pmremGenerator.compileEquirectangularShader();
     const roomEnv = new RoomEnvironment();
     scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
+    roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // Studio Lighting
-    const keyLight = new THREE.DirectionalLight(0xFFF6E5, 3.2);
-    keyLight.position.set(3, 4, 3.5);
+    // Balanced 3-point warm/cool Studio Lighting
+    const keyLight = new THREE.DirectionalLight(0xFFF3D6, 3.4);
+    keyLight.position.set(3.5, 4.5, 3.5);
     keyLight.castShadow = !isSoftwareGl;
     if (keyLight.castShadow) {
       keyLight.shadow.mapSize.width = 1024;
       keyLight.shadow.mapSize.height = 1024;
+      keyLight.shadow.camera.left = -2.5;
+      keyLight.shadow.camera.right = 2.5;
+      keyLight.shadow.camera.top = 2.5;
+      keyLight.shadow.camera.bottom = -2.5;
       keyLight.shadow.bias = -0.0005;
       keyLight.shadow.normalBias = 0.02;
     }
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xD8E8FF, 1.4);
-    fillLight.position.set(-3.5, 1.5, 2);
-    scene.add(fillLight);
+    const hemiLight = new THREE.HemisphereLight(0xDCE7FF, 0x1E1612, 1.1);
+    scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0xFFFFFF, 3.8);
-    rimLight.position.set(0, 4, -4);
+    const rimLight = new THREE.DirectionalLight(0xFFFFFF, 3.6);
+    rimLight.position.set(-2.5, 3.5, -4);
     scene.add(rimLight);
 
-    const ambientLight = new THREE.AmbientLight(0x1F1F28, 0.8);
-    scene.add(ambientLight);
-
     // ==========================================
-    // PROCEDURAL LUXURY PERFUME BOTTLE (3-12 parts)
+    // PROCEDURAL HAUTE JOAILLERIE TORQUE (8+ PARTS)
     // ==========================================
-    const bottleGroup = new THREE.Group();
-    bottleGroup.position.set(0, -0.6, 0);
-    bottleGroupRef.current = bottleGroup;
-    scene.add(bottleGroup);
+    const rootGroup = new THREE.Group();
+    rootGroup.position.set(0, -0.55, 0);
+    scene.add(rootGroup);
 
-    // 1. Crystal Faceted Flask Body (Outer Glass)
-    const bottleWidth = 1.4;
-    const bottleHeight = 1.7;
-    const bottleDepth = 0.95;
-    const glassGeometry = new THREE.BoxGeometry(bottleWidth, bottleHeight, bottleDepth, 4, 4, 4);
-
-    // Subtle chamfer effect on vertices
-    const pos = glassGeometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const vx = pos.getX(i);
-      const vy = pos.getY(i);
-      const vz = pos.getZ(i);
-      const cornerDist = Math.hypot(vx, vz);
-      if (Math.abs(vy) < 0.7 && cornerDist > 0.6) {
-        pos.setX(i, vx * 0.96);
-        pos.setZ(i, vz * 0.96);
+    // Procedural Hammered Gold Normal/Bump Texture
+    const hammerCanvas = document.createElement('canvas');
+    hammerCanvas.width = 256;
+    hammerCanvas.height = 256;
+    const hCtx = hammerCanvas.getContext('2d');
+    if (hCtx) {
+      hCtx.fillStyle = '#808080';
+      hCtx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const r = 3 + Math.random() * 7;
+        const grad = hCtx.createRadialGradient(x, y, 0, x, y, r);
+        grad.addColorStop(0, 'rgba(220,220,220,0.45)');
+        grad.addColorStop(1, 'rgba(90,90,90,0)');
+        hCtx.fillStyle = grad;
+        hCtx.beginPath();
+        hCtx.arc(x, y, r, 0, Math.PI * 2);
+        hCtx.fill();
       }
     }
-    glassGeometry.computeVertexNormals();
+    const hammerBumpTex = new THREE.CanvasTexture(hammerCanvas);
+    hammerBumpTex.wrapS = THREE.RepeatWrapping;
+    hammerBumpTex.wrapT = THREE.RepeatWrapping;
+    hammerBumpTex.repeat.set(2, 2);
 
-    const glassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xFFFFFF,
-      transmission: isSoftwareGl ? 0 : 0.94,
-      opacity: isSoftwareGl ? 0.35 : 1,
-      transparent: true,
-      roughness: 0.04,
-      metalness: 0.05,
-      ior: 1.52,
-      thickness: 1.2,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
-      attenuationColor: new THREE.Color(0xFFF9E8),
-      attenuationDistance: 2.5,
-      depthWrite: false,
-    });
-    const glassMesh = new THREE.Mesh(glassGeometry, glassMaterial);
-    glassMesh.position.y = 0.85;
-    glassMesh.castShadow = !isSoftwareGl;
-    glassMesh.receiveShadow = !isSoftwareGl;
-    bottleGroup.add(glassMesh);
+    // Procedural Cowrie Shell Texture (SRGBColorSpace)
+    const cowrieCanvas = document.createElement('canvas');
+    cowrieCanvas.width = 256;
+    cowrieCanvas.height = 256;
+    const cCtx = cowrieCanvas.getContext('2d');
+    if (cCtx) {
+      const bg = cCtx.createLinearGradient(0, 0, 256, 0);
+      bg.addColorStop(0, '#D4B68C');
+      bg.addColorStop(0.5, '#FFF8EA');
+      bg.addColorStop(1, '#C5A274');
+      cCtx.fillStyle = bg;
+      cCtx.fillRect(0, 0, 256, 256);
 
-    // 2. Liquid Core inside Glass (Slightly smaller cavity)
-    const liquidGeom = new THREE.BoxGeometry(bottleWidth * 0.82, bottleHeight * 0.78, bottleDepth * 0.78);
-    const liquidMaterial = new THREE.MeshPhysicalMaterial({
-      color: selectedFinish.liquidColor,
-      transmission: isSoftwareGl ? 0 : 0.82,
-      opacity: isSoftwareGl ? 0.75 : 0.95,
-      transparent: true,
-      roughness: 0.12,
-      metalness: 0.1,
-      ior: 1.38,
-      thickness: 0.8,
-      attenuationColor: new THREE.Color(selectedFinish.liquidColor),
-      attenuationDistance: 1.0,
-    });
-    const liquidMesh = new THREE.Mesh(liquidGeom, liquidMaterial);
-    liquidMesh.position.y = 0.78;
-    liquidMeshRef.current = liquidMesh;
-    bottleGroup.add(liquidMesh);
-
-    // 3. Atomiser Dip Tube (Thin Frosted Glass)
-    const tubeGeom = new THREE.CylinderGeometry(0.015, 0.015, 1.4, 16);
-    const tubeMat = new THREE.MeshStandardMaterial({
-      color: 0xFFFFFF,
-      roughness: 0.2,
-      metalness: 0.1,
-      transparent: true,
-      opacity: 0.7,
-    });
-    const tubeMesh = new THREE.Mesh(tubeGeom, tubeMat);
-    tubeMesh.position.set(0, 0.85, 0);
-    bottleGroup.add(tubeMesh);
-
-    // 4. Gold Neck Ring & Atomiser Collar
-    const collarGeom = new THREE.CylinderGeometry(0.24, 0.28, 0.32, 32);
-    const collarMat = new THREE.MeshStandardMaterial({
-      color: selectedFinish.capColor,
-      metalness: 0.95,
-      roughness: 0.18,
-    });
-    const collarMesh = new THREE.Mesh(collarGeom, collarMat);
-    collarMesh.position.y = 1.76;
-    collarMeshRef.current = collarMesh;
-    bottleGroup.add(collarMesh);
-
-    // 5. Heavy Beveled Luxury Cap (Octagonal Prism)
-    const capGeom = new THREE.CylinderGeometry(0.55, 0.55, 0.42, 8);
-    const capMat = new THREE.MeshPhysicalMaterial({
-      color: selectedFinish.capColor,
-      metalness: 0.96,
-      roughness: 0.18,
-      clearcoat: 0.4,
-      clearcoatRoughness: 0.1,
-    });
-    const capMesh = new THREE.Mesh(capGeom, capMat);
-    capMesh.position.y = 2.12;
-    capMesh.castShadow = !isSoftwareGl;
-    capMeshRef.current = capMesh;
-    bottleGroup.add(capMesh);
-
-    // 6. Luxury Front Label Plaque with Procedural Stamped Typography
-    const labelCanvas = document.createElement('canvas');
-    labelCanvas.width = 512;
-    labelCanvas.height = 256;
-    const ctx = labelCanvas.getContext('2d');
-    if (ctx) {
-      ctx.fillStyle = '#0E0E12';
-      ctx.fillRect(0, 0, 512, 256);
-      
-      // Fine gold border
-      ctx.strokeStyle = '#D4AF37';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(16, 16, 480, 224);
-
-      // Typography
-      ctx.fillStyle = '#D4AF37';
-      ctx.textAlign = 'center';
-      ctx.font = '600 36px "Cormorant Garamond", serif';
-      ctx.fillText('LUMIÈRE', 256, 85);
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '400 16px "Plus Jakarta Sans", sans-serif';
-      ctx.letterSpacing = '6px';
-      ctx.fillText('PARIS & CASABLANCA', 256, 125);
-
-      ctx.fillStyle = '#A1A1AA';
-      ctx.font = 'italic 18px "Cormorant Garamond", serif';
-      ctx.fillText('Élixir de Lumière · Extrait Absolu', 256, 168);
-
-      ctx.font = '500 13px "Space Mono", monospace';
-      ctx.fillText('100 ML · 3.4 FL. OZ · 32% VOL', 256, 205);
+      // Central natural cowrie lip & teeth
+      cCtx.fillStyle = '#3B281B';
+      cCtx.fillRect(122, 32, 12, 192);
+      cCtx.strokeStyle = '#5E4028';
+      cCtx.lineWidth = 4;
+      for (let y = 42; y <= 214; y += 12) {
+        cCtx.beginPath();
+        cCtx.moveTo(106, y);
+        cCtx.lineTo(150, y);
+        cCtx.stroke();
+      }
     }
-    const labelTex = new THREE.CanvasTexture(labelCanvas);
-    labelTex.colorSpace = THREE.SRGBColorSpace;
-    labelTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const cowrieTex = new THREE.CanvasTexture(cowrieCanvas);
+    cowrieTex.colorSpace = THREE.SRGBColorSpace;
+    cowrieTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
-    const labelGeom = new THREE.PlaneGeometry(0.9, 0.46);
-    const labelMat = new THREE.MeshStandardMaterial({
-      map: labelTex,
-      roughness: 0.35,
-      metalness: 0.25,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
+    // Shared PBR Jewelry Materials (varied roughness >= 0.25 between metal & velvet/stone)
+    const polishedGoldMat = new THREE.MeshPhysicalMaterial({
+      color: selectedFinish.metalColor,
+      metalness: 0.96,
+      roughness: 0.16,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.08,
+      anisotropy: 0.7,
     });
-    const labelMesh = new THREE.Mesh(labelGeom, labelMat);
-    labelMesh.position.set(0, 0.85, (bottleDepth / 2) + 0.005);
-    bottleGroup.add(labelMesh);
+    metalMatRef.current = polishedGoldMat;
 
-    // 7. Ground Contact Shadow
+    const hammeredGoldMat = new THREE.MeshPhysicalMaterial({
+      color: selectedFinish.metalColor,
+      metalness: 0.94,
+      roughness: 0.28,
+      bumpMap: hammerBumpTex,
+      bumpScale: 0.025,
+      clearcoat: 0.25,
+    });
+    hammeredMatRef.current = hammeredGoldMat;
+
+    const velvetMat = new THREE.MeshPhysicalMaterial({
+      color: 0x3C0B14,
+      roughness: 0.88,
+      metalness: 0.02,
+      sheen: 0.9,
+      sheenRoughness: 0.6,
+      sheenColor: new THREE.Color(0x9E2034),
+    });
+
+    const obsidianMat = new THREE.MeshStandardMaterial({
+      color: 0x111116,
+      roughness: 0.45,
+      metalness: 0.15,
+    });
+
+    const cowrieMat = new THREE.MeshPhysicalMaterial({
+      map: cowrieTex,
+      color: 0xFFF7E6,
+      roughness: 0.22,
+      metalness: 0.05,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.12,
+    });
+
+    const gemMat = new THREE.MeshPhysicalMaterial({
+      color: selectedFinish.gemColor,
+      roughness: 0.1,
+      metalness: 0.1,
+      clearcoat: 1.0,
+      ior: 1.54,
+    });
+    gemMatRef.current = gemMat;
+
+    // 1. Stepped Display Plinth (Grounded at y = 0)
+    const plinthBase = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.15, 0.14, 48), obsidianMat);
+    plinthBase.position.y = 0.07;
+    plinthBase.receiveShadow = !isSoftwareGl;
+    rootGroup.add(plinthBase);
+
+    const plinthRing = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.018, 16, 64), polishedGoldMat);
+    plinthRing.rotation.x = Math.PI / 2;
+    plinthRing.position.y = 0.14;
+    rootGroup.add(plinthRing);
+
+    const velvetCushion = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.96, 0.1, 48), velvetMat);
+    velvetCushion.position.y = 0.19;
+    velvetCushion.receiveShadow = !isSoftwareGl;
+    rootGroup.add(velvetCushion);
+
+    // 2. Bust Neck Stand Stem + Sculpted Velvet Bust Support (Grounded on Plinth)
+    const standStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.45, 24), polishedGoldMat);
+    standStem.position.y = 0.44;
+    rootGroup.add(standStem);
+
+    const bustTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 0.85, 36), velvetMat);
+    bustTorso.scale.set(1.15, 1, 0.62);
+    bustTorso.position.set(0, 1.02, -0.05);
+    bustTorso.castShadow = !isSoftwareGl;
+    bustTorso.receiveShadow = !isSoftwareGl;
+    rootGroup.add(bustTorso);
+
+    // 3. Sculpted Gold Torque Collar (Primary Silhouette)
+    const torqueCollar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.56, 0.042, 24, 64, Math.PI * 1.65),
+      polishedGoldMat
+    );
+    torqueCollar.position.set(0, 1.48, 0.02);
+    torqueCollar.rotation.set(Math.PI * 0.44, 0, Math.PI * 0.68);
+    torqueCollar.castShadow = !isSoftwareGl;
+    rootGroup.add(torqueCollar);
+
+    // Torque Terminal Spheres
+    const endCapGeo = new THREE.SphereGeometry(0.058, 18, 18);
+    const leftEnd = new THREE.Mesh(endCapGeo, polishedGoldMat);
+    leftEnd.position.set(-0.28, 1.53, -0.45);
+    rootGroup.add(leftEnd);
+    const rightEnd = new THREE.Mesh(endCapGeo, polishedGoldMat);
+    rightEnd.position.set(0.28, 1.53, -0.45);
+    rootGroup.add(rightEnd);
+
+    // 4. Bail Cylinder & Connector Ring
+    const bailMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.22, 20), polishedGoldMat);
+    bailMesh.position.set(0, 1.32, 0.56);
+    rootGroup.add(bailMesh);
+
+    // 5. Hammered Africa Continent Medallion (ExtrudeGeometry with bevel)
+    const africaShape = new THREE.Shape();
+    africaShape.moveTo(-0.14, 0.24);
+    africaShape.lineTo(0.08, 0.26);
+    africaShape.lineTo(0.2, 0.16);
+    africaShape.lineTo(0.32, 0.06);
+    africaShape.lineTo(0.2, -0.06);
+    africaShape.lineTo(0.14, -0.22);
+    africaShape.lineTo(0.03, -0.32);
+    africaShape.lineTo(-0.07, -0.25);
+    africaShape.lineTo(-0.09, -0.05);
+    africaShape.lineTo(-0.26, 0.04);
+    africaShape.lineTo(-0.27, 0.15);
+    africaShape.closePath();
+
+    const africaGeo = new THREE.ExtrudeGeometry(africaShape, {
+      depth: 0.032,
+      bevelEnabled: true,
+      bevelThickness: 0.01,
+      bevelSize: 0.01,
+      bevelSegments: 3,
+    });
+    africaGeo.center();
+    const africaMedallion = new THREE.Mesh(africaGeo, hammeredGoldMat);
+    africaMedallion.position.set(0, 0.98, 0.55);
+    africaMedallion.castShadow = !isSoftwareGl;
+    rootGroup.add(africaMedallion);
+
+    // 6. Architectural Vertical Spine & Celestial Crescent Arc
+    const spineBar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.56, 16), polishedGoldMat);
+    spineBar.position.set(0, 0.85, 0.585);
+    rootGroup.add(spineBar);
+
+    const crescentArc = new THREE.Mesh(
+      new THREE.TorusGeometry(0.34, 0.02, 16, 48, Math.PI * 1.1),
+      polishedGoldMat
+    );
+    crescentArc.position.set(0, 0.72, 0.56);
+    crescentArc.rotation.z = Math.PI * 0.95;
+    rootGroup.add(crescentArc);
+
+    // 7. Natural Cowrie Shell + Tiger's Eye Cabochon Accents
+    const cowrieCollet = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.018, 16, 32), polishedGoldMat);
+    cowrieCollet.position.set(0, 0.53, 0.58);
+    cowrieCollet.scale.set(0.85, 1.22, 1);
+    rootGroup.add(cowrieCollet);
+
+    const cowrieShell = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 24), cowrieMat);
+    cowrieShell.position.set(0, 0.53, 0.59);
+    cowrieShell.scale.set(0.78, 1.18, 0.52);
+    cowrieShell.castShadow = !isSoftwareGl;
+    rootGroup.add(cowrieShell);
+
+    const gemAccent = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 20), gemMat);
+    gemAccent.position.set(0, 1.24, 0.59);
+    rootGroup.add(gemAccent);
+
+    // 8. Ground Contact Shadow Plane (y = 0.005)
     const shadowCanvas = document.createElement('canvas');
     shadowCanvas.width = 256;
     shadowCanvas.height = 256;
     const sCtx = shadowCanvas.getContext('2d');
     if (sCtx) {
-      const gradient = sCtx.createRadialGradient(128, 128, 10, 128, 128, 120);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
-      gradient.addColorStop(0.4, 'rgba(0, 0, 0, 0.3)');
+      const gradient = sCtx.createRadialGradient(128, 128, 12, 128, 128, 122);
+      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.7)');
+      gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.25)');
       gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
       sCtx.fillStyle = gradient;
       sCtx.fillRect(0, 0, 256, 256);
     }
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-    const shadowGeom = new THREE.PlaneGeometry(3.5, 3.5);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: shadowTex,
-      transparent: true,
-      opacity: 0.6,
-      depthWrite: false,
-    });
-    const shadowMesh = new THREE.Mesh(shadowGeom, shadowMat);
+    const shadowMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.6, 3.6),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.65, depthWrite: false })
+    );
     shadowMesh.rotation.x = -Math.PI / 2;
-    shadowMesh.position.y = -0.01;
-    bottleGroup.add(shadowMesh);
+    shadowMesh.position.y = 0.002;
+    rootGroup.add(shadowMesh);
 
-    // 8. Interactive Golden Mist Spray Particles
-    const particleCount = 200;
+    // 9. Golden Stardust Shimmer Particles
+    const particleCount = 180;
     const particleGeom = new THREE.BufferGeometry();
     const particlePositions = new Float32Array(particleCount * 3);
     const particleVelocities = new Float32Array(particleCount * 3);
 
     for (let i = 0; i < particleCount; i++) {
-      // Start in dormant state inside cap
-      particlePositions[i * 3] = 0;
-      particlePositions[i * 3 + 1] = 2.3;
-      particlePositions[i * 3 + 2] = 0;
-
-      particleVelocities[i * 3] = (Math.random() - 0.5) * 0.04;
-      particleVelocities[i * 3 + 1] = 0.02 + Math.random() * 0.05;
-      particleVelocities[i * 3 + 2] = 0.03 + Math.random() * 0.06;
+      const angle = Math.random() * Math.PI * 2;
+      const rad = 0.3 + Math.random() * 0.9;
+      particlePositions[i * 3] = Math.cos(angle) * rad;
+      particlePositions[i * 3 + 1] = 0.4 + Math.random() * 1.4;
+      particlePositions[i * 3 + 2] = Math.sin(angle) * rad;
+      particleVelocities[i * 3] = (Math.random() - 0.5) * 0.025;
+      particleVelocities[i * 3 + 1] = 0.015 + Math.random() * 0.03;
+      particleVelocities[i * 3 + 2] = (Math.random() - 0.5) * 0.025;
     }
     particleGeom.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
 
     const particleMat = new THREE.PointsMaterial({
-      color: 0xFFE899,
-      size: 0.03,
+      color: 0xFFE58F,
+      size: 0.035,
       transparent: true,
       opacity: 0.0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const particles = new THREE.Points(particleGeom, particleMat);
-    bottleGroup.add(particles);
+    rootGroup.add(particles);
     particlesRef.current = particles;
     particleVelocitiesRef.current = particleVelocities;
 
-    // Mouse and Pointer Handlers
+    if (!isSoftwareGl) {
+      renderer.compile(scene, camera);
+    }
+
+    // Pointer & Touch Events
     const onPointerDown = (e: MouseEvent) => {
       isDragging.current = true;
       previousMousePosition.current = { x: e.clientX, y: e.clientY };
     };
-
     const onPointerMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
       const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const normY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      mousePos.current.targetX = normX * 0.4;
-      mousePos.current.targetY = normY * 0.3;
+      mousePos.current.targetX = normX * 0.35;
+      mousePos.current.targetY = normY * 0.25;
 
       if (isDragging.current) {
         const deltaX = e.clientX - previousMousePosition.current.x;
         const deltaY = e.clientY - previousMousePosition.current.y;
         targetRotation.current.y += deltaX * 0.012;
-        targetRotation.current.x = Math.max(-0.4, Math.min(0.4, targetRotation.current.x + deltaY * 0.008));
+        targetRotation.current.x = Math.max(-0.35, Math.min(0.45, targetRotation.current.x + deltaY * 0.008));
         previousMousePosition.current = { x: e.clientX, y: e.clientY };
       }
     };
-
     const onPointerUp = () => {
       isDragging.current = false;
     };
 
-    container.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-
-    // Touch handlers for mobile
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 1) {
         isDragging.current = true;
@@ -387,18 +446,14 @@ export const Hero3DPerfume: React.FC<{
         const deltaX = e.touches[0].clientX - previousMousePosition.current.x;
         const deltaY = e.touches[0].clientY - previousMousePosition.current.y;
         targetRotation.current.y += deltaX * 0.015;
-        targetRotation.current.x = Math.max(-0.4, Math.min(0.4, targetRotation.current.x + deltaY * 0.01));
+        targetRotation.current.x = Math.max(-0.35, Math.min(0.45, targetRotation.current.x + deltaY * 0.01));
         previousMousePosition.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }
     };
     const onTouchEnd = () => {
       isDragging.current = false;
     };
-    container.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd);
 
-    // Resize Handler
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth;
@@ -407,43 +462,65 @@ export const Hero3DPerfume: React.FC<{
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
+
+    container.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+    container.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onTouchEnd);
     window.addEventListener('resize', handleResize);
 
-    // Animation Loop
-    let animationFrameId: number;
-    let clock = new THREE.Clock();
+    let frameId = 0;
+    let disposed = false;
+    const clock = new THREE.Clock();
 
-    const animate = () => {
-      const delta = clock.getDelta();
-      const elapsed = clock.getElapsedTime();
+    function afterDraw(cb: () => void) {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      const sync = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (!sync) {
+        frameId = window.setTimeout(cb, 80);
+        return;
+      }
+      gl.flush();
+      const poll = () => {
+        if (disposed) {
+          gl.deleteSync(sync);
+          return;
+        }
+        const state = gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          frameId = window.setTimeout(poll, 5);
+        } else {
+          gl.deleteSync(sync);
+          frameId = window.setTimeout(cb, 80);
+        }
+      };
+      frameId = window.setTimeout(poll, 5);
+    }
 
-      // Smooth auto-rotation if idle and active
-      if (isRotating && !isDragging.current) {
-        targetRotation.current.y += 0.006;
+    const tick = () => {
+      if (disposed) return;
+      const delta = Math.min(0.1, clock.getDelta());
+
+      if (isRotatingRef.current && !isDragging.current) {
+        targetRotation.current.y += delta * 0.35;
       }
 
-      // Smooth exponential damping
-      currentRotation.current.y = THREE.MathUtils.damp(currentRotation.current.y, targetRotation.current.y, 8, delta);
-      currentRotation.current.x = THREE.MathUtils.damp(currentRotation.current.x, targetRotation.current.x, 8, delta);
+      currentRotation.current.y = THREE.MathUtils.damp(currentRotation.current.y, targetRotation.current.y, 7, delta);
+      currentRotation.current.x = THREE.MathUtils.damp(currentRotation.current.x, targetRotation.current.x, 7, delta);
 
-      // Subtle levitation bobbing
-      const floatOffset = Math.sin(elapsed * 1.5) * 0.04;
-      bottleGroup.position.y = -0.55 + floatOffset;
+      rootGroup.rotation.y = currentRotation.current.y;
+      rootGroup.rotation.x = currentRotation.current.x;
 
-      bottleGroup.rotation.y = currentRotation.current.y;
-      bottleGroup.rotation.x = currentRotation.current.x;
-
-      // Mouse parallax tilt
       mousePos.current.x = THREE.MathUtils.damp(mousePos.current.x, mousePos.current.targetX, 4, delta);
       mousePos.current.y = THREE.MathUtils.damp(mousePos.current.y, mousePos.current.targetY, 4, delta);
 
-      // Interpolate camera to preset target
-      camera.position.x = THREE.MathUtils.damp(camera.position.x, cameraTargetPos.current.x + mousePos.current.x, 3, delta);
-      camera.position.y = THREE.MathUtils.damp(camera.position.y, cameraTargetPos.current.y + mousePos.current.y, 3, delta);
-      camera.position.z = THREE.MathUtils.damp(camera.position.z, cameraTargetPos.current.z, 3, delta);
-      camera.lookAt(0, 0.7, 0);
+      camera.position.x = THREE.MathUtils.damp(camera.position.x, cameraTargetPos.current.x + mousePos.current.x, 3.5, delta);
+      camera.position.y = THREE.MathUtils.damp(camera.position.y, cameraTargetPos.current.y + mousePos.current.y, 3.5, delta);
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, cameraTargetPos.current.z, 3.5, delta);
+      camera.lookAt(0, 0.48, 0);
 
-      // Animate Mist Particles if Spraying
       if (particlesRef.current && particleVelocitiesRef.current) {
         const pMat = particlesRef.current.material as THREE.PointsMaterial;
         const pPos = particlesRef.current.geometry.attributes.position;
@@ -456,19 +533,22 @@ export const Hero3DPerfume: React.FC<{
             pPos.setZ(i, pPos.getZ(i) + pV[i * 3 + 2]);
           }
           pPos.needsUpdate = true;
-          pMat.opacity = Math.max(0, pMat.opacity - delta * 0.6);
+          pMat.opacity = Math.max(0, pMat.opacity - delta * 0.55);
         }
       }
 
       renderer.render(scene, camera);
-      animationFrameId = requestAnimationFrame(animate);
+
+      if (isSoftwareGl) afterDraw(tick);
+      else frameId = requestAnimationFrame(tick);
     };
 
-    animationFrameId = requestAnimationFrame(animate);
+    frameId = requestAnimationFrame(tick);
 
-    // Cleanup
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      disposed = true;
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
       container.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('mousemove', onPointerMove);
       window.removeEventListener('mouseup', onPointerUp);
@@ -476,55 +556,48 @@ export const Hero3DPerfume: React.FC<{
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('resize', handleResize);
-
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
+      hammerBumpTex.dispose();
+      cowrieTex.dispose();
+      shadowTex.dispose();
       renderer.dispose();
       scene.clear();
     };
   }, []);
 
-  // Update Materials when Finish changes
   useEffect(() => {
-    if (liquidMeshRef.current) {
-      const mat = liquidMeshRef.current.material as THREE.MeshPhysicalMaterial;
-      mat.color.setHex(selectedFinish.liquidColor);
-      mat.attenuationColor.setHex(selectedFinish.liquidColor);
+    if (metalMatRef.current) {
+      metalMatRef.current.color.setHex(selectedFinish.metalColor);
     }
-    if (capMeshRef.current) {
-      const mat = capMeshRef.current.material as THREE.MeshPhysicalMaterial;
-      mat.color.setHex(selectedFinish.capColor);
+    if (hammeredMatRef.current) {
+      hammeredMatRef.current.color.setHex(selectedFinish.metalColor);
     }
-    if (collarMeshRef.current) {
-      const mat = collarMeshRef.current.material as THREE.MeshStandardMaterial;
-      mat.color.setHex(selectedFinish.capColor);
+    if (gemMatRef.current) {
+      gemMatRef.current.color.setHex(selectedFinish.gemColor);
     }
   }, [selectedFinish]);
 
-  // Handle Camera Presets
-  const setCameraView = (view: 'front' | 'threeQuarter' | 'topCap' | 'macro') => {
+  const setCameraView = (view: 'front' | 'threeQuarter' | 'medallion' | 'macro') => {
     setActivePreset(view);
-    if (!cameraTargetPos.current) return;
-
     if (view === 'front') {
-      cameraTargetPos.current.set(0, 0.8, 3.8);
-      targetRotation.current = { x: 0, y: 0 };
+      cameraTargetPos.current.set(0, 0.55, 3.9);
+      targetRotation.current = { x: 0.05, y: 0 };
     } else if (view === 'threeQuarter') {
-      cameraTargetPos.current.set(0, 0.5, 4.2);
-      targetRotation.current = { x: 0.1, y: -0.45 };
-    } else if (view === 'topCap') {
-      cameraTargetPos.current.set(0, 2.2, 2.4);
-      targetRotation.current = { x: -0.35, y: -0.2 };
+      cameraTargetPos.current.set(0, 0.55, 4.3);
+      targetRotation.current = { x: 0.08, y: -0.38 };
+    } else if (view === 'medallion') {
+      cameraTargetPos.current.set(0, 0.48, 2.75);
+      targetRotation.current = { x: 0.02, y: 0.05 };
     } else if (view === 'macro') {
-      cameraTargetPos.current.set(0, 0.85, 2.1);
-      targetRotation.current = { x: 0, y: 0.05 };
+      cameraTargetPos.current.set(0, 0.25, 2.15);
+      targetRotation.current = { x: -0.05, y: 0.1 };
     }
   };
 
-  // Trigger Spray Interaction
-  const triggerSpray = () => {
-    setIsSpraying(true);
+  const triggerShimmer = () => {
+    setIsShimmering(true);
     if (particlesRef.current && particleVelocitiesRef.current) {
       const pMat = particlesRef.current.material as THREE.PointsMaterial;
       const pPos = particlesRef.current.geometry.attributes.position;
@@ -532,103 +605,98 @@ export const Hero3DPerfume: React.FC<{
 
       pMat.opacity = 0.95;
       for (let i = 0; i < pPos.count; i++) {
-        pPos.setX(i, (Math.random() - 0.5) * 0.1);
-        pPos.setY(i, 2.25);
-        pPos.setZ(i, (Math.random() - 0.5) * 0.1);
+        const angle = Math.random() * Math.PI * 2;
+        const r = 0.15 + Math.random() * 0.5;
+        pPos.setX(i, Math.cos(angle) * r);
+        pPos.setY(i, 0.5 + Math.random() * 0.9);
+        pPos.setZ(i, Math.sin(angle) * r + 0.35);
 
-        pV[i * 3] = (Math.random() - 0.5) * 0.05;
-        pV[i * 3 + 1] = 0.03 + Math.random() * 0.06;
-        pV[i * 3 + 2] = 0.04 + Math.random() * 0.08;
+        pV[i * 3] = Math.cos(angle) * (0.015 + Math.random() * 0.02);
+        pV[i * 3 + 1] = 0.02 + Math.random() * 0.035;
+        pV[i * 3 + 2] = Math.sin(angle) * (0.015 + Math.random() * 0.02);
       }
       pPos.needsUpdate = true;
     }
 
     setTimeout(() => {
-      setIsSpraying(false);
-    }, 1400);
+      setIsShimmering(false);
+    }, 1300);
   };
 
   return (
-    <div className="relative w-full h-[640px] md:h-[740px] lg:h-[820px] bg-gradient-to-b from-[#0D0D11] via-[#14141C] to-[#0D0D11] overflow-hidden select-none">
+    <div className="relative w-full h-[540px] sm:h-[640px] md:h-[740px] lg:h-[800px] bg-gradient-to-b from-[#0D0D11] via-[#14141C] to-[#0D0D11] overflow-hidden select-none">
       {/* Editorial Watermark Header Overlay */}
-      <div className="absolute top-6 left-6 md:top-10 md:left-12 z-10 pointer-events-none">
-        <div className="text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-medium mb-1">
-          Haute Parfumerie · Objet N°01
+      <div className="absolute top-4 left-4 right-4 md:top-10 md:left-12 md:right-auto z-10 pointer-events-none">
+        <div className="text-[10px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.3em] text-[#D4AF37] font-medium mb-0.5 sm:mb-1">
+          Haute Joaillerie · Pièce N°01
         </div>
-        <h2 className="text-3xl md:text-5xl font-editorial font-light tracking-wide text-white">
-          Élixir de Lumière
+        <h2 className="text-2xl sm:text-4xl md:text-5xl font-editorial font-light tracking-wide text-white">
+          Torque Souveraine d&apos;Or
         </h2>
-        <div className="text-xs text-zinc-400 tracking-wider mt-1 flex items-center gap-3">
-          <span>Extrait Absolu 32%</span>
-          <span>·</span>
-          <span>Cristal Taillé & Laiton Massif</span>
-          <span>·</span>
-          <span className="font-mono text-[#D4AF37]">2 450 MAD</span>
+        <div className="text-[11px] sm:text-xs text-zinc-400 tracking-wider mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span>Plaqué Or 24k</span>
+          <span aria-hidden="true">·</span>
+          <span className="hidden sm:inline">Médaillon Martelé &amp; Cauri</span>
+          <span className="hidden sm:inline" aria-hidden="true">·</span>
+          <span className="font-mono text-[#D4AF37]">1 850 MAD</span>
         </div>
       </div>
 
       {/* 3D Canvas Mount */}
-      <div 
-        ref={mountRef} 
+      <div
+        ref={mountRef}
         className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
-        title="Faites glisser pour inspecter le flacon à 360°"
+        title="Faites glisser pour inspecter le bijou à 360°"
       />
 
       {/* Fallback for environments where WebGL is unavailable */}
       {!webglSupported && (
         <div className="absolute inset-0 flex items-center justify-center bg-[#0D0D11] p-6 text-center">
           <div className="max-w-md">
-            <img 
-              src="/src/assets/images/product_perfume_elixir_1792768475631.jpg" 
-              alt="Élixir de Lumière" 
-              className="w-64 h-64 object-cover mx-auto mb-4 border border-zinc-800"
+            <img
+              src={JEWELRY_IMAGES.torqueSovereign}
+              alt="Collier Torque Souveraine d'Or"
+              referrerPolicy="no-referrer"
+              className="w-56 h-56 sm:w-64 sm:h-64 object-cover mx-auto mb-4 border border-zinc-800"
             />
             <p className="text-zinc-400 text-sm">Vue photographique de haute précision pour votre appareil.</p>
           </div>
         </div>
       )}
 
-      {/* Floating Helper Pill (Top-Right) */}
-      <div className="absolute top-6 right-6 md:top-10 md:right-12 z-10 hidden sm:flex items-center gap-2 px-3 py-1.5 bg-black/40 backdrop-blur-md border border-white/10 text-[11px] text-zinc-300 rounded-none tracking-widest uppercase">
-        <RotateCw className="w-3.5 h-3.5 text-[#D4AF37] animate-spin" style={{ animationDuration: '8s' }} />
-        <span>Glisser pour pivoter à 360°</span>
-      </div>
-
-      {/* Ergonomic Collapsible Bottom Control Dock (Compliant with threejs/SKILL.md) */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-3xl transition-transform duration-300">
-        {/* Dock Toggle Tab */}
+      {/* Collapsible Bottom Control Dock (Zero backdrop-filter over WebGL) */}
+      <div className="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-4xl transition-transform duration-300">
         <div className="flex justify-center mb-1">
           <button
             onClick={() => setIsDockOpen(!isDockOpen)}
-            className="px-4 py-1 text-[10px] tracking-widest uppercase font-mono text-zinc-400 hover:text-white bg-[#14141C]/90 hover:bg-[#1E1E28] border border-white/10 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 text-[10px] tracking-widest uppercase font-mono text-zinc-300 hover:text-white bg-[#14141C]/95 hover:bg-[#1E1E28] border border-white/10 transition-colors cursor-pointer"
           >
-            {isDockOpen ? '▾ Réduire le Studio 3D' : '▴ Commandes du Flacon 3D'}
+            {isDockOpen ? '▾ Réduire le Studio 3D' : '▴ Commandes 3D'}
           </button>
         </div>
 
         {isDockOpen && (
-          <div className="bg-[#121218]/95 border border-white/15 p-4 shadow-2xl backdrop-blur-md">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-              
-              {/* Zone 1: Finish / Juice Color Swatches (5 cols) */}
-              <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-white/10 pb-3 md:pb-0 md:pr-4">
-                <span className="text-[10px] uppercase tracking-wider text-zinc-400 block mb-2 font-mono">
-                  Édition du Flacon & Jus :
+          <div className="bg-[#121218]/95 border border-white/15 p-3 sm:p-4 shadow-2xl">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-4 items-center">
+              {/* Zone 1: Metal Finish Swatches */}
+              <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-white/10 pb-2 sm:pb-0 md:pr-4">
+                <span className="text-[10px] uppercase tracking-wider text-zinc-400 hidden sm:block mb-2 font-mono">
+                  Alliage &amp; Finition Précieuse :
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap">
                   {FINISH_OPTIONS.map((finish) => (
                     <button
                       key={finish.id}
                       onClick={() => setSelectedFinish(finish)}
-                      className={`group flex items-center gap-2 px-2.5 py-1.5 text-xs transition-all border ${
-                        selectedFinish.id === finish.id 
-                          ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-white' 
-                          : 'border-white/10 bg-white/5 text-zinc-400 hover:border-white/20'
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs transition-all border cursor-pointer shrink-0 ${
+                        selectedFinish.id === finish.id
+                          ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-white'
+                          : 'border-white/10 bg-white/5 text-zinc-400 hover:border-white/25'
                       }`}
                     >
-                      <span 
-                        className="w-3 h-3 rounded-full border border-black/40 shadow-inner shrink-0" 
-                        style={{ backgroundColor: `#${finish.liquidColor.toString(16).padStart(6, '0')}` }} 
+                      <span
+                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border border-black/40 shrink-0"
+                        style={{ backgroundColor: finish.swatchHex }}
                       />
                       <span className="whitespace-nowrap text-[11px] font-medium">{finish.name}</span>
                     </button>
@@ -636,15 +704,15 @@ export const Hero3DPerfume: React.FC<{
                 </div>
               </div>
 
-              {/* Zone 2: Camera View Presets (4 cols) */}
-              <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-white/10 pb-3 md:pb-0 md:pr-3">
-                <span className="text-[10px] uppercase tracking-wider text-zinc-400 block mb-2 font-mono">
-                  Points de Vue :
+              {/* Zone 2: Camera View Presets */}
+              <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-white/10 pb-2 sm:pb-0 md:pr-3">
+                <span className="text-[10px] uppercase tracking-wider text-zinc-400 hidden sm:block mb-2 font-mono">
+                  Angles d&apos;Inspection :
                 </span>
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap">
                   <button
                     onClick={() => setCameraView('threeQuarter')}
-                    className={`px-2 py-1 text-[11px] font-mono transition-colors ${
+                    className={`px-2.5 py-1.5 text-[11px] font-mono transition-colors cursor-pointer shrink-0 ${
                       activePreset === 'threeQuarter' ? 'bg-[#D4AF37] text-black font-semibold' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                     }`}
                   >
@@ -652,46 +720,46 @@ export const Hero3DPerfume: React.FC<{
                   </button>
                   <button
                     onClick={() => setCameraView('front')}
-                    className={`px-2 py-1 text-[11px] font-mono transition-colors ${
+                    className={`px-2.5 py-1.5 text-[11px] font-mono transition-colors cursor-pointer shrink-0 ${
                       activePreset === 'front' ? 'bg-[#D4AF37] text-black font-semibold' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                     }`}
                   >
                     Face
                   </button>
                   <button
-                    onClick={() => setCameraView('topCap')}
-                    className={`px-2 py-1 text-[11px] font-mono transition-colors ${
-                      activePreset === 'topCap' ? 'bg-[#D4AF37] text-black font-semibold' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+                    onClick={() => setCameraView('medallion')}
+                    className={`px-2.5 py-1.5 text-[11px] font-mono transition-colors cursor-pointer shrink-0 ${
+                      activePreset === 'medallion' ? 'bg-[#D4AF37] text-black font-semibold' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                     }`}
                   >
-                    Bouchon
+                    Médaillon
                   </button>
                   <button
                     onClick={() => setCameraView('macro')}
-                    className={`px-2 py-1 text-[11px] font-mono transition-colors ${
+                    className={`px-2.5 py-1.5 text-[11px] font-mono transition-colors cursor-pointer shrink-0 ${
                       activePreset === 'macro' ? 'bg-[#D4AF37] text-black font-semibold' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                     }`}
                   >
-                    Macro
+                    Cauri
                   </button>
                 </div>
               </div>
 
-              {/* Zone 3: Interactive Spray & Action (3 cols) */}
+              {/* Zone 3: Shimmer & Auto-Rotate */}
               <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-2">
                 <button
-                  onClick={triggerSpray}
-                  disabled={isSpraying}
-                  className="flex items-center gap-1.5 px-3 py-2 text-[11px] uppercase tracking-wider font-medium text-amber-200 bg-amber-950/40 border border-amber-500/30 hover:bg-amber-900/50 transition-colors"
-                  title="Expérimenter la diffusion du parfum"
+                  onClick={triggerShimmer}
+                  disabled={isShimmering}
+                  className="flex-1 md:flex-none flex items-center justify-center gap-1.5 px-3 py-2 text-[11px] uppercase tracking-wider font-medium text-amber-200 bg-amber-950/40 border border-amber-500/30 hover:bg-amber-900/50 transition-colors cursor-pointer whitespace-nowrap"
+                  title="Révéler l'éclat solaire de l'or 24 carats"
                 >
-                  <Droplets className="w-3.5 h-3.5 text-[#D4AF37]" />
-                  <span>{isSpraying ? 'Diffusion...' : 'Vaporiser'}</span>
+                  <Sparkles className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <span>{isShimmering ? 'Rayonnement...' : 'Éclat Or 24k'}</span>
                 </button>
 
                 <button
                   onClick={() => setIsRotating(!isRotating)}
-                  className={`p-2 border transition-colors ${
+                  className={`p-2 border transition-colors cursor-pointer shrink-0 ${
                     isRotating ? 'border-[#D4AF37]/50 text-[#D4AF37] bg-[#D4AF37]/10' : 'border-white/10 text-zinc-400 bg-white/5'
                   }`}
                   title={isRotating ? 'Arrêter la rotation automatique' : 'Activer la rotation automatique'}
@@ -699,12 +767,10 @@ export const Hero3DPerfume: React.FC<{
                   <RotateCw className="w-3.5 h-3.5" />
                 </button>
               </div>
-
             </div>
           </div>
         )}
       </div>
-
     </div>
   );
 };
